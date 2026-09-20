@@ -1,0 +1,34 @@
+:root {
+  color-scheme: dark;
+  --cook-color-page: #000000;
+  --cook-color-card: #0b0906;
+  --cook-color-card-deep: #050403;
+  --cook-color-gold: #dfb55c;
+  --cook-color-gold-strong: #f8dfa0;
+  --cook-color-gold-soft: #916219;
+  --cook-color-text: #d7ba79;
+  --cook-color-text-muted: rgba(239, 204, 124, 0.47);
+  --cook-color-line: rgba(223, 181, 92, 0.34);
+  --cook-font-cn: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", "STFangsong", "SimSun", serif;
+  --cook-font-title:
+    "华文细黑", "STXihei", "等线 Light", "DengXian Light", "微软雅黑 Light",
+    "Microsoft YaHei UI Light", sans-serif;
+  --cook-font-hand:
+    "Segoe Script", "Lucida Handwriting", "Monotype Corsiva", "Brush Script MT", cursive;
+  --cook-font-serif: "Lucida Bright", "Times New Roman", Georgia, serif;
+  --cook-radius-card: 8px;
+  --cook-radius-control: 999px;
+}
+
+[data-theme="blue"] {
+  color-scheme: light;
+  --cook-color-page: #eef5fb;
+  --cook-color-card: #ffffff;
+  --cook-color-card-deep: #e8f0f8;
+  --cook-color-gold: #1668a8;
+  --cook-color-gold-strong: #0c4b7d;
+  --cook-color-gold-soft: #6aa9d4;
+  --cook-color-text: #1d4d72;
+  --cook-color-text-muted: rgba(29, 77, 114, 0.62);
+  --cook-color-line: rgba(22, 104, 168, 0.28);
+}

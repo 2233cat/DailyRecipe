@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+design
+src/components/recipe-card
+agent.md
+history.md
+pnpm-lock.yaml

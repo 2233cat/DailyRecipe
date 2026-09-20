@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CookCook Recipe Card</title>
+  <style>
+    :root {
+      --black-0: #050403;
+      --black-1: #0a0805;
+      --black-2: #14100a;
+      --gold-dark: #6b4714;
+      --gold-mid: #b9852c;
+      --gold: #d6a94e;
+      --gold-light: #f7e2a0;
+      --gold-pale: #fff4c8;
+      --line: rgba(214, 169, 78, 0.34);
+      --line-soft: rgba(214, 169, 78, 0.16);
+      --serif-cn: "Songti SC", "SimSun", "STSong", "Noto Serif SC", serif;
+      --serif-en: "Times New Roman", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 56px;
+      padding: 60px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(111, 75, 24, 0.18), transparent 48%),
+        #12100c;
+      font-family: var(--serif-cn);
+    }
+
+    .card {
+      position: relative;
+      width: 750px;
+      height: 1050px;
+      flex: 0 0 auto;
+      overflow: hidden;
+      isolation: isolate;
+      color: var(--gold);
+      background:
+        radial-gradient(ellipse at 50% 14%, rgba(207, 157, 63, 0.11), transparent 46%),
+        radial-gradient(ellipse at 50% 92%, rgba(118, 78, 24, 0.13), transparent 52%),
+        linear-gradient(145deg, var(--black-1), var(--black-0) 52%, #0d0a06);
+      box-shadow:
+        0 34px 80px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(214, 169, 78, 0.12);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.2;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.58'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(115deg, transparent 0%, rgba(255, 239, 180, 0.035) 31%, transparent 43%),
+        radial-gradient(ellipse at center, transparent 53%, rgba(0, 0, 0, 0.42) 100%);
+    }
+
+    .frame {
+      position: absolute;
+      inset: 26px;
+      z-index: 3;
+      border: 1px solid var(--line);
+      pointer-events: none;
+    }
+
+    .frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid var(--line-soft);
+    }
+
+    .corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--gold);
+      opacity: 0.94;
+    }
+
+    .corner.tl {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid;
+      border-left: 2px solid;
+    }
+
+    .corner.tr {
+      top: -1px;
+      right: -1px;
+      border-top: 2px solid;
+      border-right: 2px solid;
+    }
+
+    .corner.bl {
+      bottom: -1px;
+      left: -1px;
+      border-bottom: 2px solid;
+      border-left: 2px solid;
+    }
+
+    .corner.br {
+      right: -1px;
+      bottom: -1px;
+      border-right: 2px solid;
+      border-bottom: 2px solid;
+    }
+
+    .content {
+      position: relative;
+      z-index: 4;
+      height: 100%;
+      padding: 82px 76px 70px;
+    }
+
+    .gold-text {
+      color: transparent;
+      background:
+        linear-gradient(
+          104deg,
+          var(--gold-dark) 0%,
+          var(--gold-mid) 16%,
+          var(--gold-light) 31%,
+          #b77e20 47%,
+          #f6dd8a 64%,
+          #7b5316 81%,
+          #e0b655 100%
+        );
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 1px 0 rgba(255, 244, 200, 0.12));
+    }
+
+    .gold-line {
+      background: linear-gradient(90deg, transparent, var(--gold), var(--gold-pale), var(--gold), transparent);
+    }
+
+    .eyebrow,
+    .kicker,
+    .front-footer,
+    .back-footer,
+    .seal,
+    .section-label-en {
+      font-family: var(--serif-en);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eyebrow {
+      text-align: center;
+      color: rgba(235, 203, 128, 0.58);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .crest {
+      width: 56px;
+      height: 56px;
+      margin: 42px auto 48px;
+      position: relative;
+      border: 1px solid rgba(214, 169, 78, 0.54);
+      transform: rotate(45deg);
+    }
+
+    .crest::before,
+    .crest::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(247, 226, 160, 0.55);
+    }
+
+    .crest::after {
+      inset: 19px;
+      background: var(--gold);
+      border: 0;
+    }
+
+    .title-block {
+      text-align: center;
+    }
+
+    .kicker {
+      margin: 0 0 18px;
+      color: rgba(235, 203, 128, 0.56);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 76px;
+      line-height: 1.05;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin-top: 20px;
+      color: #d6ad58;
+      font-size: 23px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      margin: 50px 0 38px;
+    }
+
+    .rule span {
+      width: 104px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(214, 169, 78, 0.72));
+    }
+
+    .rule span:last-child {
+      background: linear-gradient(90deg, rgba(214, 169, 78, 0.72), transparent);
+    }
+
+    .rule i {
+      width: 7px;
+      height: 7px;
+      border: 1px solid var(--gold);
+      transform: rotate(45deg);
+    }
+
+    .tags {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tags li {
+      min-width: 112px;
+      padding: 12px 18px 11px;
+      border: 1px solid rgba(214, 169, 78, 0.44);
+      color: #dcb460;
+      font-size: 16px;
+      line-height: 1;
+      text-align: center;
+      background: rgba(214, 169, 78, 0.035);
+    }
+
+    .front-footer {
+      position: absolute;
+      left: 76px;
+      right: 76px;
+      bottom: 52px;
+      display: flex;
+      justify-content: space-between;
+      color: rgba(235, 203, 128, 0.42);
+      font-size: 11px;
+    }
+
+    .back-content {
+      padding-top: 74px;
+      padding-bottom: 54px;
+    }
+
+    .back-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .back-head h2 {
+      margin-top: 8px;
+      font-size: 39px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .back-head .kicker {
+      margin: 0;
+      text-align: left;
+    }
+
+    .seal {
+      width: 82px;
+      height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      border: 1px solid rgba(214, 169, 78, 0.5);
+      color: #d6aa51;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .seal small {
+      margin-top: 7px;
+      font-size: 9px;
+      color: rgba(235, 203, 128, 0.58);
+    }
+
+    .back-rule {
+      margin: 28px 0 30px;
+    }
+
+    .block + .block {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(214, 169, 78, 0.22);
+    }
+
+    .section-head h3 {
+      color: #dfb85f;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .section-label-en {
+      color: rgba(235, 203, 128, 0.42);
+      font-size: 10px;
+    }
+
+    .ingredients {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ingredients li {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      color: #e0c27f;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    .ingredients i {
+      flex: 1;
+      min-width: 14px;
+      border-bottom: 1px dotted rgba(214, 169, 78, 0.3);
+    }
+
+    .ingredients b {
+      color: #f0d38d;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .steps {
+      display: grid;
+      gap: 15px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .steps li {
+      display: flex;
+      gap: 15px;
+      color: #d8bd82;
+      font-size: 16px;
+      line-height: 1.62;
+    }
+
+    .steps .num {
+      flex: 0 0 31px;
+      padding-top: 3px;
+      color: #c79637;
+      font-family: var(--serif-en);
+      font-size: 13px;
+    }
+
+    .back-footer {
+      position: absolute;
+      left: 76px;
+      right: 76px;
+      bottom: 49px;
+      display: flex;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid rgba(214, 169, 78, 0.2);
+      color: rgba(235, 203, 128, 0.42);
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+  <section class="card" id="card-front" aria-label="Recipe card front">
+    <div class="frame">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+    </div>
+    <div class="content">
+      <p class="eyebrow">CookCook · Private Recipe</p>
+      <div class="crest" aria-hidden="true"></div>
+      <div class="title-block">
+        <p class="kicker">Chef's Selection</p>
+        <h1 class="gold-text">香煎牛肝</h1>
+        <p class="subtitle">配无花果与黑莓</p>
+      </div>
+      <div class="rule" aria-hidden="true">
+        <span></span><i></i><span></span>
+      </div>
+      <ul class="tags">
+        <li>法式主菜</li>
+        <li>高蛋白</li>
+        <li>30分钟</li>
+      </ul>
+      <div class="front-footer">
+        <span>Recipe No. 07</span>
+        <span>CookCook</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="card-back" aria-label="Recipe card back">
+    <div class="frame">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+    </div>
+    <div class="content back-content">
+      <header class="back-head">
+        <div>
+          <p class="kicker">Recipe No. 07</p>
+          <h2 class="gold-text">香煎牛肝</h2>
+        </div>
+        <div class="seal">
+          <span>30</span>
+          <small>Min</small>
+        </div>
+      </header>
+
+      <div class="rule back-rule" aria-hidden="true">
+        <span></span><i></i><span></span>
+      </div>
+
+      <section class="block">
+        <div class="section-head">
+          <h3>食材</h3>
+          <span class="section-label-en">Ingredients</span>
+        </div>
+        <ul class="ingredients">
+          <li><span>牛肝</span><i></i><b>200 g</b></li>
+          <li><span>无花果</span><i></i><b>2 枚</b></li>
+          <li><span>黑莓</span><i></i><b>80 g</b></li>
+          <li><span>黄油</span><i></i><b>20 g</b></li>
+          <li><span>迷迭香</span><i></i><b>1 枝</b></li>
+          <li><span>海盐与黑胡椒</span><i></i><b>适量</b></li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <div class="section-head">
+          <h3>做法</h3>
+          <span class="section-label-en">Method</span>
+        </div>
+        <ol class="steps">
+          <li><span class="num">01</span><p>牛肝室温回温后吸干水分，以海盐和黑胡椒轻轻调味。</p></li>
+          <li><span class="num">02</span><p>无花果切半，黑莓轻压出汁，备用。</p></li>
+          <li><span class="num">03</span><p>平底锅烧热，放入黄油与迷迭香，牛肝两面各煎约一分钟。</p></li>
+          <li><span class="num">04</span><p>静置两分钟，与无花果、黑莓一同装盘，淋上锅中黄油汁。</p></li>
+        </ol>
+      </section>
+
+      <div class="back-footer">
+        <span>Private Recipe Collection</span>
+        <span>07 / 24</span>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

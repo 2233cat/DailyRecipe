@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Recipe Card Component</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: #000;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 48px;
+    }
+
+    .showcase {
+      inline-size: min(100%, 1500px);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: 42px;
+    }
+
+    recipe-card { min-inline-size: 0; }
+
+    @media (max-width: 1000px) {
+      body { padding: 32px 20px; }
+      .showcase { grid-template-columns: 1fr; gap: 64px; }
+    }
+  </style>
+  <script type="module" src="./recipe-card.js"></script>
+</head>
+<body>
+  <main class="showcase">
+    <recipe-card id="front-card"></recipe-card>
+    <recipe-card id="back-card" flipped></recipe-card>
+  </main>
+  <script type="module">
+    import { sampleRecipe } from "./recipe-card.js";
+
+    document.querySelector("#front-card").recipe = sampleRecipe;
+    document.querySelector("#back-card").recipe = sampleRecipe;
+  </script>
+</body>
+</html>
