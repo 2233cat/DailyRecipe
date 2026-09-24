@@ -1,0 +1,184 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(0 0 0 / 76%);
+  backdrop-filter: blur(10px);
+}
+
+.panel {
+  width: min(100%, 400px);
+  padding: 26px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-card);
+  background: linear-gradient(145deg, var(--cook-color-card), var(--cook-color-card-deep));
+  box-shadow: 0 32px 90px rgb(0 0 0 / 68%);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--cook-color-text-muted);
+  font-family: var(--cook-font-serif);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 8px 0 0;
+  color: var(--cook-color-gold);
+  font-family: var(--cook-font-title);
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.close {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-control);
+  background: transparent;
+  color: var(--cook-color-gold);
+  cursor: pointer;
+}
+
+.close svg {
+  width: 17px;
+  height: 17px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 24px;
+  padding: 4px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: 7px;
+  background: rgb(0 0 0 / 28%);
+}
+
+.tab {
+  min-height: 36px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--cook-color-text-muted);
+  cursor: pointer;
+}
+
+.tabActive {
+  background: color-mix(in srgb, var(--cook-color-gold) 12%, transparent);
+  color: var(--cook-color-gold);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  color: var(--cook-color-text-muted);
+  font-size: 12px;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: 6px;
+  outline: none;
+  background: rgb(0 0 0 / 34%);
+  color: var(--cook-color-text);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.input:focus {
+  border-color: var(--cook-color-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cook-color-gold) 12%, transparent);
+}
+
+.message {
+  margin: 0;
+  color: var(--cook-color-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.error {
+  color: #d98272;
+}
+
+.submit {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 52%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cook-color-gold) 14%, var(--cook-color-card));
+  color: var(--cook-color-gold);
+  cursor: pointer;
+}
+
+.submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.submit svg {
+  width: 17px;
+  height: 17px;
+}
+
+.spin {
+  animation: spin 800ms linear infinite;
+}
+
+.close:hover,
+.submit:not(:disabled):hover {
+  border-color: var(--cook-color-gold);
+}
+
+.close:focus-visible,
+.tab:focus-visible,
+.submit:focus-visible {
+  outline: 2px solid var(--cook-color-gold);
+  outline-offset: 2px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 1ms;
+  }
+}

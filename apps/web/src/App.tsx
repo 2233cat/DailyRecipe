@@ -1,46 +1,106 @@
-import { useRef, useState } from "react";
-import { RotateCw } from "lucide-react";
-import { sampleRecipeCard } from "@cookcook/domain";
-import { RecipeCard, type RecipeCardHandle } from "@cookcook/recipe-card";
+import { ArrowLeft, Languages, LogIn, LogOut, Refrigerator, Settings } from "lucide-react";
+import { useCallback, useState } from "react";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
+import { AuthPanel } from "./auth/AuthPanel";
+import { useAuth } from "./auth/auth-context";
+import { NotificationCenter } from "./features/notifications/NotificationCenter";
+import { PantryImportPage } from "./features/pantry/pages/PantryImportPage";
+import { PantryPage } from "./features/pantry/pages/PantryPage";
+import { SettingsPage } from "./features/settings/pages/SettingsPage";
+import { useCatalogStore } from "./features/recipes/model/catalog-store";
+import { HomePage } from "./features/recipes/pages/HomePage";
+import { RecipeDetailPage } from "./features/recipes/pages/RecipeDetailPage";
 import styles from "./App.module.css";
 
 export function App() {
-  const cardRef = useRef<RecipeCardHandle>(null);
-  const [flipped, setFlipped] = useState(false);
+  const { configured, signOut, user } = useAuth();
+  const location = useLocation();
+  const [authOpen, setAuthOpen] = useState(false);
+  const locale = useCatalogStore((state) => state.locale);
+  const setLocale = useCatalogStore((state) => state.setLocale);
+  const closeAuth = useCallback(() => setAuthOpen(false), []);
 
   return (
     <div className={styles.app}>
       <header className={styles.header}>
-        <span className={styles.brand}>COOKCOOK</span>
-        <span className={styles.status}>
-          <i aria-hidden="true" />
-          Private Kitchen
-        </span>
+        <div className={styles.headerStart}>
+          <Link className={styles.brand} to="/" aria-label="返回 CookCook 首页">
+            COOKCOOK
+          </Link>
+          <nav className={styles.nav} aria-label="主导航">
+            <Link className={styles.navLink} to="/pantry">
+              <Refrigerator aria-hidden="true" />
+              <span>{locale === "en" ? "Pantry" : "冰箱"}</span>
+            </Link>
+            <Link className={styles.navLink} to="/settings">
+              <Settings aria-hidden="true" />
+              <span>{locale === "en" ? "Settings" : "设置"}</span>
+            </Link>
+          </nav>
+        </div>
+        <div className={styles.headerActions}>
+          <NotificationCenter />
+          <button
+            className={styles.languageButton}
+            type="button"
+            aria-label={locale === "zh-CN" ? "切换到英文" : "Switch to Chinese"}
+            title={locale === "zh-CN" ? "切换到英文" : "Switch to Chinese"}
+            onClick={() => setLocale(locale === "zh-CN" ? "en" : "zh-CN")}
+          >
+            <Languages aria-hidden="true" />
+            <span>{locale === "zh-CN" ? "EN" : "中"}</span>
+          </button>
+          <div className={styles.account}>
+            {configured && user ? (
+              <>
+                <span className={styles.userEmail} title={user.email ?? undefined}>
+                  {user.email}
+                </span>
+                <button
+                  className={styles.accountButton}
+                  type="button"
+                  aria-label="退出登录"
+                  title="退出登录"
+                  onClick={() => void signOut()}
+                >
+                  <LogOut aria-hidden="true" />
+                </button>
+              </>
+            ) : configured ? (
+              <button className={styles.authButton} type="button" onClick={() => setAuthOpen(true)}>
+                <LogIn aria-hidden="true" />
+                登录
+              </button>
+            ) : (
+              <span className={styles.status}>
+                <i aria-hidden="true" />
+                Private Kitchen
+              </span>
+            )}
+          </div>
+        </div>
       </header>
 
       <main className={styles.main}>
-        <div className={styles.cardSlot}>
-          <RecipeCard
-            ref={cardRef}
-            recipe={sampleRecipeCard}
-            flipped={flipped}
-            onFlippedChange={setFlipped}
-            stack
-          />
-        </div>
+        {location.pathname !== "/" ? (
+          <div className={styles.backBar}>
+            <Link className={styles.backLink} to="/">
+              <ArrowLeft aria-hidden="true" />
+              {locale === "en" ? "Back to home" : "返回主页"}
+            </Link>
+          </div>
+        ) : null}
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/recipes/:recipeId" element={<RecipeDetailPage />} />
+          <Route path="/pantry" element={<PantryPage />} />
+          <Route path="/pantry/import" element={<PantryImportPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<HomePage />} />
+        </Routes>
       </main>
 
-      <footer className={styles.footer}>
-        <button
-          className={styles.flipButton}
-          type="button"
-          aria-label="翻面"
-          title="翻面"
-          onClick={() => cardRef.current?.flip()}
-        >
-          <RotateCw aria-hidden="true" />
-        </button>
-      </footer>
+      <AuthPanel open={authOpen} onClose={closeAuth} />
     </div>
   );
 }

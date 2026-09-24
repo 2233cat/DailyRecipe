@@ -1,0 +1,121 @@
+.root {
+  position: relative;
+}
+
+.trigger {
+  position: relative;
+  width: 36px;
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-control);
+  background: transparent;
+  color: var(--cook-color-gold);
+  cursor: pointer;
+}
+
+.trigger svg {
+  width: 16px;
+  height: 16px;
+}
+
+.trigger:hover,
+.trigger:focus-visible,
+.trigger[aria-expanded="true"] {
+  border-color: var(--cook-color-gold);
+  background: color-mix(in srgb, var(--cook-color-gold) 10%, transparent);
+  outline: none;
+}
+
+.badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--cook-color-gold);
+  color: #090704;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 110;
+  width: min(340px, calc(100vw - 32px));
+  max-height: 420px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 34%, transparent);
+  border-radius: 8px;
+  background: linear-gradient(145deg, rgb(20 16 10 / 98%), rgb(5 5 4 / 99%));
+  box-shadow: 0 22px 60px rgb(0 0 0 / 64%);
+}
+
+.item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cook-color-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.item + .item {
+  border-top: 1px solid color-mix(in srgb, var(--cook-color-line) 72%, transparent);
+}
+
+.item[data-unread="true"] {
+  background: color-mix(in srgb, var(--cook-color-gold) 8%, transparent);
+}
+
+.item:hover,
+.item:focus-visible {
+  background: color-mix(in srgb, var(--cook-color-gold) 13%, transparent);
+  outline: none;
+}
+
+.item strong,
+.item small {
+  display: block;
+}
+
+.item strong {
+  color: var(--cook-color-gold-soft);
+  font-size: 13px;
+}
+
+.item small {
+  margin-top: 4px;
+  color: var(--cook-color-text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.item svg {
+  width: 15px;
+  height: 15px;
+  color: var(--cook-color-text-muted);
+}
+
+.empty {
+  margin: 0;
+  padding: 24px 12px;
+  color: var(--cook-color-text-muted);
+  font-size: 12px;
+  text-align: center;
+}

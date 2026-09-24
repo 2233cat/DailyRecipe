@@ -101,16 +101,17 @@
 .backContent {
   position: relative;
   z-index: 4;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
 }
 
 .frontContent {
-  padding: 4.8cqw 5.87cqw 4.13cqw;
+  padding: 4.8cqw 6.8cqw 4.13cqw;
 }
 
 .backContent {
-  padding: 4.2cqw 5.87cqw 3.33cqw;
+  padding: 4.2cqw 6.8cqw 3.33cqw;
   overflow: hidden auto;
   scrollbar-width: none;
 }
@@ -272,7 +273,7 @@
 
 .frontFooter {
   position: absolute;
-  inset: auto 5.87% 4.5%;
+  inset: auto 6.8% 4.5%;
 }
 
 .backHead {
@@ -389,7 +390,7 @@
 
 .backBottom {
   position: absolute;
-  inset: auto 5.87% 4.3%;
+  inset: auto 6.8% 4.3%;
 }
 
 .backBottom .rule {
@@ -413,11 +414,7 @@
   border-radius: var(--rc-radius);
 }
 
-@container (max-width: 640px) {
-  .stage {
-    aspect-ratio: 4 / 5;
-  }
-
+@container (max-width: 300px) {
   .frontMain {
     top: 23%;
   }

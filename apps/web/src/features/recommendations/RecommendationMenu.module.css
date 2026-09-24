@@ -1,0 +1,110 @@
+.root {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.trigger {
+  height: 36px;
+  min-height: 36px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-control);
+  background: color-mix(in srgb, var(--cook-color-card) 76%, transparent);
+  color: var(--cook-color-gold);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.trigger svg {
+  width: 16px;
+  height: 16px;
+}
+
+.trigger svg:last-child {
+  width: 14px;
+  height: 14px;
+  opacity: 0.72;
+}
+
+.trigger:hover,
+.trigger:focus-visible,
+.trigger[aria-expanded="true"] {
+  border-color: var(--cook-color-gold);
+  background: color-mix(in srgb, var(--cook-color-gold) 10%, var(--cook-color-card));
+  outline: none;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 100;
+  width: max-content;
+  min-width: 220px;
+  display: grid;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 34%, transparent);
+  border-radius: 8px;
+  background: linear-gradient(145deg, rgb(20 16 10 / 98%), rgb(5 5 4 / 99%));
+  box-shadow: 0 22px 60px rgb(0 0 0 / 64%);
+}
+
+.option {
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cook-color-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.option + .option {
+  border-top: 1px solid color-mix(in srgb, var(--cook-color-line) 72%, transparent);
+}
+
+.option svg {
+  width: 17px;
+  height: 17px;
+  color: var(--cook-color-gold);
+}
+
+.option:hover,
+.option:focus-visible {
+  background: color-mix(in srgb, var(--cook-color-gold) 11%, transparent);
+  outline: none;
+}
+
+.option:disabled {
+  color: var(--cook-color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.option:disabled:hover {
+  background: transparent;
+}
+
+@media (max-width: 520px) {
+  .root {
+    width: 100%;
+  }
+
+  .trigger {
+    width: 100%;
+  }
+  .menu {
+    right: 0;
+  }
+}

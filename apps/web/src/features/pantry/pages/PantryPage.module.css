@@ -1,0 +1,277 @@
+.page {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.importLink {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 44%, transparent);
+  border-radius: var(--cook-radius-control);
+  color: var(--cook-color-gold);
+  text-decoration: none;
+}
+
+.importLink svg {
+  width: 17px;
+  height: 17px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--cook-color-text-muted);
+  font-family: var(--cook-font-serif);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.pageHeader h1 {
+  margin: 0;
+  color: var(--cook-color-gold);
+  font-family: var(--cook-font-title);
+  font-size: clamp(34px, 5vw, 54px);
+  font-weight: 300;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 58px);
+}
+
+.form,
+.lotCard {
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 24%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cook-color-card) 84%, transparent);
+}
+
+.form {
+  display: grid;
+  gap: 15px;
+  padding: 22px;
+}
+
+.form h2,
+.lotCard h2 {
+  margin: 0;
+  color: var(--cook-color-gold);
+  font-family: var(--cook-font-title);
+  font-weight: 300;
+}
+
+.form h2 {
+  font-size: 24px;
+}
+
+.form label {
+  display: grid;
+  gap: 7px;
+  color: var(--cook-color-text-muted);
+  font-size: 12px;
+}
+
+.form input,
+.form select,
+.form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-control);
+  background: rgb(0 0 0 / 32%);
+  color: var(--cook-color-text);
+  font: inherit;
+}
+
+.form input,
+.form select {
+  min-height: 40px;
+  padding: 0 10px;
+}
+
+.form textarea {
+  padding: 10px;
+  resize: vertical;
+}
+
+.form input:focus,
+.form select:focus,
+.form textarea:focus {
+  border-color: var(--cook-color-gold);
+  outline: none;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.estimate {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 22%, transparent);
+  border-radius: 7px;
+  color: var(--cook-color-text-muted);
+  font-size: 12px;
+}
+
+.estimate svg {
+  width: 17px;
+  height: 17px;
+  color: var(--cook-color-gold);
+}
+
+.estimate strong {
+  color: var(--cook-color-gold);
+  font-family: var(--cook-font-serif);
+}
+
+.formActions,
+.lotCardFoot > div {
+  display: flex;
+  gap: 8px;
+}
+
+.primaryButton,
+.secondaryButton,
+.lotCardFoot button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-control);
+  background: transparent;
+  color: var(--cook-color-gold);
+  cursor: pointer;
+}
+
+.primaryButton {
+  padding: 0 15px;
+  border-color: color-mix(in srgb, var(--cook-color-gold) 48%, transparent);
+  background: color-mix(in srgb, var(--cook-color-gold) 12%, transparent);
+}
+
+.secondaryButton {
+  padding: 0 13px;
+}
+
+.primaryButton svg,
+.secondaryButton svg,
+.lotCardFoot svg {
+  width: 16px;
+  height: 16px;
+}
+
+.primaryButton:disabled {
+  opacity: 0.45;
+}
+
+.error {
+  margin: 0;
+  color: #e7998b;
+  font-size: 12px;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+.lotCard {
+  padding: 18px;
+}
+
+.lotCardHead,
+.lotCardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.lotCard h2 {
+  font-size: 22px;
+}
+
+.lotCard p {
+  margin: 7px 0 0;
+  color: var(--cook-color-text-muted);
+  font-size: 12px;
+}
+
+.expiry {
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 32%, transparent);
+  border-radius: var(--cook-radius-control);
+  color: var(--cook-color-gold-soft);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.lotCardFoot {
+  margin-top: 18px;
+  padding-top: 13px;
+  border-top: 1px solid var(--cook-color-line);
+  color: var(--cook-color-text-muted);
+  font-family: var(--cook-font-serif);
+  font-size: 12px;
+}
+
+.lotCardFoot button {
+  width: 34px;
+  padding: 0;
+}
+
+.empty,
+.state {
+  color: var(--cook-color-text-muted);
+}
+
+.empty {
+  margin: 40px 0;
+  text-align: center;
+}
+
+.state {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  margin: 100px auto;
+  text-align: center;
+}
+
+.state svg {
+  width: 34px;
+  height: 34px;
+  color: var(--cook-color-gold);
+}
+
+@media (max-width: 820px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
+}

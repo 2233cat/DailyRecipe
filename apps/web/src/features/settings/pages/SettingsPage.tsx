@@ -1,0 +1,166 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BellRing, Save } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useAuth } from "../../../auth/auth-context";
+import {
+  getNotificationPreference,
+  saveNotificationPreference,
+} from "../../notifications/api/notification-repository";
+import { useCatalogStore } from "../../recipes/model/catalog-store";
+import styles from "./SettingsPage.module.css";
+
+interface PreferenceForm {
+  enabled: boolean;
+  daysBefore: number;
+  reminderTime: string;
+  timezoneOffsetMinutes: number;
+}
+
+const defaultPreference = (): PreferenceForm => ({
+  enabled: true,
+  daysBefore: 2,
+  reminderTime: "09:00",
+  timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
+});
+
+export function SettingsPage() {
+  const { configured, user } = useAuth();
+  const locale = useCatalogStore((state) => state.locale);
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState<PreferenceForm>(defaultPreference);
+  const preferenceKey = ["notification-preference", user?.id ?? "guest"] as const;
+  const preferenceQuery = useQuery({
+    queryKey: preferenceKey,
+    queryFn: getNotificationPreference,
+    enabled: configured && Boolean(user),
+  });
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      saveNotificationPreference({
+        enabled: form.enabled,
+        daysBefore: form.daysBefore,
+        reminderTime: form.reminderTime,
+        timezoneOffsetMinutes: form.timezoneOffsetMinutes,
+        channel: "in_app",
+      }),
+    onSuccess: async (preference) => {
+      queryClient.setQueryData(preferenceKey, preference);
+      await queryClient.invalidateQueries({ queryKey: ["reminder-jobs", user?.id ?? "guest"] });
+    },
+  });
+
+  useEffect(() => {
+    if (!preferenceQuery.data) return;
+    setForm({
+      enabled: preferenceQuery.data.enabled,
+      daysBefore: preferenceQuery.data.daysBefore,
+      reminderTime: preferenceQuery.data.reminderTime,
+      timezoneOffsetMinutes: preferenceQuery.data.timezoneOffsetMinutes,
+    });
+  }, [preferenceQuery.data]);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    saveMutation.mutate();
+  };
+
+  const copy =
+    locale === "en"
+      ? {
+          title: "Settings",
+          reminders: "Pantry reminders",
+          enabled: "Enable reminders",
+          daysBefore: "Days before expiry",
+          reminderTime: "Reminder time",
+          timezone: "UTC offset (minutes; Beijing is 480)",
+          save: "Save",
+          login: "Sign in to configure reminders.",
+        }
+      : {
+          title: "设置",
+          reminders: "冰箱提醒",
+          enabled: "启用提醒",
+          daysBefore: "提前天数",
+          reminderTime: "提醒时间",
+          timezone: "时区偏移（分钟，北京时间填 480）",
+          save: "保存",
+          login: "登录后配置提醒。",
+        };
+
+  if (!configured || !user) {
+    return <p className={styles.state}>{copy.login}</p>;
+  }
+
+  return (
+    <div className={styles.page}>
+      <header>
+        <p className={styles.eyebrow}>CookCook · Settings</p>
+        <h1>{copy.title}</h1>
+      </header>
+
+      <form className={styles.panel} onSubmit={submit}>
+        <div className={styles.panelHead}>
+          <BellRing aria-hidden="true" />
+          <h2>{copy.reminders}</h2>
+        </div>
+
+        <label className={styles.toggle}>
+          <span>{copy.enabled}</span>
+          <input
+            type="checkbox"
+            checked={form.enabled}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, enabled: event.target.checked }))
+            }
+          />
+        </label>
+
+        <label>
+          <span>{copy.daysBefore}</span>
+          <input
+            min="0"
+            max="30"
+            type="number"
+            value={form.daysBefore}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, daysBefore: Number(event.target.value) }))
+            }
+          />
+        </label>
+
+        <label>
+          <span>{copy.reminderTime}</span>
+          <input
+            type="time"
+            value={form.reminderTime}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, reminderTime: event.target.value }))
+            }
+          />
+        </label>
+
+        <label>
+          <span>{copy.timezone}</span>
+          <input
+            min="-720"
+            max="840"
+            step="15"
+            type="number"
+            value={form.timezoneOffsetMinutes}
+            onChange={(event) =>
+              setForm((current) => ({
+                ...current,
+                timezoneOffsetMinutes: Number(event.target.value),
+              }))
+            }
+          />
+        </label>
+
+        <button className={styles.save} disabled={saveMutation.isPending} type="submit">
+          <Save aria-hidden="true" />
+          {copy.save}
+        </button>
+      </form>
+    </div>
+  );
+}

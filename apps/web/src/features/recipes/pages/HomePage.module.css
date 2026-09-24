@@ -1,0 +1,163 @@
+.page {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 420px);
+  align-items: end;
+  gap: 32px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--cook-color-text-muted);
+  font-family: var(--cook-font-serif);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  color: var(--cook-color-gold);
+  font-family: var(--cook-font-title);
+  font-size: clamp(32px, 5vw, 54px);
+  font-weight: 300;
+  line-height: 1;
+}
+
+.searchColumn {
+  min-width: 0;
+}
+
+.search {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 15px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-control);
+  background: rgb(0 0 0 / 34%);
+}
+
+.search svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--cook-color-gold);
+}
+
+.search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--cook-color-text);
+}
+
+.search input::placeholder {
+  color: var(--cook-color-text-muted);
+}
+
+.search:focus-within {
+  border-color: var(--cook-color-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cook-color-gold) 11%, transparent);
+}
+
+.structuredFilters {
+  --filter-width: 108px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+  margin: 26px 0 20px;
+}
+
+.structuredFilters label,
+.filterControl {
+  width: var(--filter-width);
+  display: grid;
+  gap: 6px;
+}
+
+.recommendationControl {
+  margin-left: auto;
+}
+
+.recommendationMenu > button {
+  width: 100%;
+}
+
+.filterLabel {
+  color: var(--cook-color-text-muted);
+  font-size: 11px;
+}
+
+.structuredFilters select {
+  width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-control);
+  background: color-mix(in srgb, var(--cook-color-card) 82%, transparent);
+  color: var(--cook-color-text-muted);
+  cursor: pointer;
+}
+
+.structuredFilters select:focus-visible {
+  border-color: var(--cook-color-gold);
+  color: var(--cook-color-gold);
+  outline: none;
+}
+
+.recommendationNotice {
+  margin: -8px 0 8px;
+  color: var(--cook-color-gold-soft);
+  font-family: var(--cook-font-hand);
+  font-size: 14px;
+}
+
+.deckSlot {
+  min-height: 0;
+  padding-top: 8px;
+}
+
+.loading {
+  margin: 120px 0;
+  color: var(--cook-color-text-muted);
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .recommendationControl {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .recommendationControl > * {
+    width: 100%;
+  }
+
+  .deckSlot {
+    min-height: 0;
+  }
+}

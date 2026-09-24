@@ -1,0 +1,81 @@
+import type { Locale, RecipeCatalogItem } from "@cookcook/domain";
+
+export interface RecipeCatalogRow {
+  id: string;
+  number: string;
+  tags: string[];
+  time_minutes: number;
+  servings: number;
+  collection: string;
+  cuisine: string | null;
+  dish_type: string | null;
+  difficulty: "easy" | "medium" | "hard" | null;
+  recipe_translations: Array<{
+    locale: Locale;
+    title: string;
+    subtitle: string | null;
+    description: string | null;
+    ingredient_lines: string[];
+    step_lines: string[];
+    status: "source" | "machine" | "reviewed";
+  }>;
+  recipe_ingredients: Array<{
+    id: string;
+    name: string;
+    amount: number | string | null;
+    unit: string | null;
+    raw_text: string | null;
+    is_optional: boolean;
+    position: number;
+  }>;
+  recipe_steps: Array<{
+    id: string;
+    step_order: number;
+    instruction: string;
+  }>;
+}
+
+function formatAmount(amount: number | string | null, unit: string | null) {
+  if (amount === null || amount === "") return unit?.trim() || "适量";
+  return [String(amount).trim(), unit?.trim()].filter(Boolean).join(" ");
+}
+
+function translationFor(row: RecipeCatalogRow, locale: Locale) {
+  return row.recipe_translations.find((translation) => translation.locale === locale);
+}
+
+export function mapRecipeCatalogRow(
+  row: RecipeCatalogRow,
+  locale: Locale = "zh-CN",
+): RecipeCatalogItem {
+  const localized = translationFor(row, locale) ?? row.recipe_translations[0];
+  const secondaryLocale: Locale = locale === "zh-CN" ? "en" : "zh-CN";
+  const secondary = translationFor(row, secondaryLocale);
+  const ingredients = [...row.recipe_ingredients].sort((a, b) => a.position - b.position);
+  const steps = [...row.recipe_steps].sort((a, b) => a.step_order - b.step_order);
+
+  return {
+    id: row.id,
+    description: localized?.description ?? localized?.subtitle ?? "",
+    card: {
+      number: row.number,
+      title: localized?.title ?? row.number,
+      subtitle: localized?.subtitle ?? "",
+      englishTitle: secondary?.title ?? localized?.title ?? "",
+      tags: row.tags,
+      ingredients: ingredients.map((ingredient, index) => ({
+        name: localized?.ingredient_lines[index] ?? ingredient.raw_text ?? ingredient.name,
+        amount: `${formatAmount(ingredient.amount, ingredient.unit)}${ingredient.is_optional ? " · 可选" : ""}`,
+      })),
+      steps: steps.map((step, index) => localized?.step_lines[index] ?? step.instruction),
+      time: `${row.time_minutes} MIN`,
+      serves: row.servings,
+      collection: row.collection,
+    },
+    translationStatus: localized?.status,
+    timeMinutes: row.time_minutes,
+    difficulty: row.difficulty ?? undefined,
+    cuisine: row.cuisine ?? undefined,
+    dishType: row.dish_type ?? undefined,
+  };
+}

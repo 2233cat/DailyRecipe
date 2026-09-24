@@ -13,9 +13,13 @@
     "@cookcook/domain": "workspace:*",
     "@cookcook/recipe-card": "workspace:*",
     "@cookcook/ui": "workspace:*",
+    "@supabase/supabase-js": "^2.116.0",
+    "@tanstack/react-query": "^5.103.2",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.18.4",
+    "zustand": "^5.0.15"
   },
   "devDependencies": {
     "@types/react": "^19.1.14",

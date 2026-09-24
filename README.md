@@ -1,6 +1,6 @@
 # CookCook
 
-面向年轻用户的私人化烹饪方案，当前进入 M0 工程基础阶段。
+面向年轻用户的私人化烹饪方案，M2 菜谱主页、M3 冰箱拍照入库和 M4 提醒通知已完成，当前进入 M5 分享与 Android 阶段。
 
 ## 环境
 
@@ -11,10 +11,32 @@
 
 ```bash
 pnpm install
+pnpm exec supabase start
+cp apps/web/.env.example apps/web/.env
 pnpm dev
 ```
 
-本地入口：`http://127.0.0.1:5173`
+本地入口：`http://127.0.0.1:5173`，冰箱库存入口：`http://127.0.0.1:5173/pantry`，拍照入库：`http://127.0.0.1:5173/pantry/import`，提醒设置：`http://127.0.0.1:5173/settings`。
+
+开发视觉识别 Edge Function：
+
+```powershell
+$env:API_KEY = "你的 DeepSeek API Key"
+$env:DEEPSEEK_MODEL = "deepseek-flash"
+pnpm supabase:functions
+```
+
+`pnpm supabase:functions` 会直接读取 OS 环境变量 `API_KEY`，生成临时 env 文件后传给本地 Supabase Edge Runtime，进程退出时自动清理。也兼容 `DEEPSEEK_API_KEY` 和 `DEEPSEEK_KEY`。真实密钥不能写入 `VITE_` 环境变量。
+
+启动独立提醒调度进程：
+
+```bash
+pnpm scheduler
+```
+
+可通过 `SUPABASE_URL` 和 `REMINDER_INTERVAL_MS` 调整调度地址和周期。
+
+未配置 Supabase 时 Web 仍可展示本地示例卡；登录后会从 Supabase 读取公开菜谱并持久化收藏，也可以根据已确认的冰箱库存食材抽牌推荐。种子数据包含五道中英文示例菜谱，迁移、种子数据和对象存储说明见 `supabase/README.md`。
 
 ## 验证
 
@@ -22,6 +44,7 @@ pnpm dev
 pnpm typecheck
 pnpm lint
 pnpm test
+pnpm test:integration
 pnpm build
 pnpm format:check
 ```
@@ -30,9 +53,10 @@ pnpm format:check
 
 ```text
 apps/web                  React + Vite 用户端
-packages/domain           领域模型和示例数据
+packages/domain           领域模型、Schema、规则和示例数据
 packages/recipe-card      React 食谱卡组件
 packages/ui               设计 Token 和全局样式
+supabase                  数据库迁移、RLS、种子数据和存储策略
 design                    早期视觉设计稿
 src/components            旧 Web Component 原型
 ```
