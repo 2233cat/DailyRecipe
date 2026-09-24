@@ -314,6 +314,7 @@ export function HomePage() {
             items={filteredItems}
             drawRecipeId={recommendedRecipeId ?? undefined}
             drawNonce={recommendationNonce || undefined}
+            openLabel={locale === "en" ? "details" : "查看详情"}
             favoriteIds={user ? (favoritesQuery.data ?? []) : undefined}
             onFavoriteChange={({ id }, favorite) => handleFavoriteChange(id, favorite)}
             onOpen={(item) => navigate(`/recipes/${item.id}`)}

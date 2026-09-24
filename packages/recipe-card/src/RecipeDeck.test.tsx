@@ -45,6 +45,11 @@ describe("RecipeDeck", () => {
     expect(screen.getByRole("button", { name: "查看 香草柠檬鸡胸" })).toBeInTheDocument();
   });
 
+  it("allows the open action label to be localized", () => {
+    render(<RecipeDeck items={[sampleRecipeCatalog[0]!]} openLabel="details" />);
+    expect(screen.getByRole("button", { name: "details" })).toBeInTheDocument();
+  });
+
   it("reports controlled favorite changes without keeping duplicate local state", () => {
     const onFavoriteChange = vi.fn();
     const item = sampleRecipeCatalog[0]!;

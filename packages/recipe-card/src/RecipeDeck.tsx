@@ -20,6 +20,7 @@ export interface RecipeDeckProps {
   initialIndex?: number;
   drawRecipeId?: string;
   drawNonce?: number;
+  openLabel?: string;
   favoriteIds?: readonly string[];
   onFavoriteChange?: (item: RecipeCatalogItem, favorite: boolean) => void;
   onOpen?: (item: RecipeCatalogItem) => void;
@@ -54,6 +55,7 @@ export function RecipeDeck({
   initialIndex = 0,
   drawRecipeId,
   drawNonce,
+  openLabel = "查看详情",
   favoriteIds,
   onFavoriteChange,
   onOpen,
@@ -264,7 +266,7 @@ export function RecipeDeck({
             菜单 {pinnedIds.size} / {MAX_PINNED_RECIPES}
           </span>
           <button className={styles.openButton} type="button" onClick={() => onOpen?.(currentItem)}>
-            查看详情
+            {openLabel}
             <ExternalLink aria-hidden="true" />
           </button>
         </div>
