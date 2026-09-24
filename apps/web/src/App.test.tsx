@@ -37,6 +37,7 @@ describe("App", () => {
       recommendationMode: null,
       recommendationNonce: 0,
       recommendedRecipeId: null,
+      pinnedRecipeIds: [],
     });
   });
 

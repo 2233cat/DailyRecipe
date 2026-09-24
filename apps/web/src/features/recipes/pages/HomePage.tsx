@@ -4,7 +4,9 @@ import { Search } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/auth-context";
+import { trackEvent } from "../../../lib/monitoring";
 import { listPantryIngredients } from "../../pantry/api/pantry-repository";
+import { PinnedTray } from "../../sharing/PinnedTray";
 import { RecommendationMenu } from "../../recommendations/RecommendationMenu";
 import { recommendFromPantry, recommendRandom } from "../../recommendations/model/recommendation";
 import { listFavoriteRecipeIds, listRecipes, setRecipeFavorite } from "../api/recipe-repository";
@@ -52,12 +54,15 @@ export function HomePage() {
   const recommendationMode = useCatalogStore((state) => state.recommendationMode);
   const recommendationNonce = useCatalogStore((state) => state.recommendationNonce);
   const recommendedRecipeId = useCatalogStore((state) => state.recommendedRecipeId);
+  const pinnedRecipeIds = useCatalogStore((state) => state.pinnedRecipeIds);
   const setQuery = useCatalogStore((state) => state.setQuery);
   const setCuisine = useCatalogStore((state) => state.setCuisine);
   const setDishType = useCatalogStore((state) => state.setDishType);
   const setDifficulty = useCatalogStore((state) => state.setDifficulty);
   const setMaxTime = useCatalogStore((state) => state.setMaxTime);
   const setRecommendedRecipe = useCatalogStore((state) => state.setRecommendedRecipe);
+  const togglePinnedRecipe = useCatalogStore((state) => state.togglePinnedRecipe);
+  const removePinnedRecipe = useCatalogStore((state) => state.removePinnedRecipe);
   const [recommendationNotice, setRecommendationNotice] = useState<string | null>(null);
   const handledRecommendationNonce = useRef(0);
   const deferredQuery = useDeferredValue(query.trim());
@@ -122,6 +127,13 @@ export function HomePage() {
         };
 
   const items = useMemo(() => recipesQuery.data ?? [], [recipesQuery.data]);
+  const pinnedItems = useMemo(
+    () =>
+      pinnedRecipeIds
+        .map((recipeId) => items.find((item) => item.id === recipeId))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    [items, pinnedRecipeIds],
+  );
   const filteredItems = useMemo(
     () =>
       items.filter((item) => {
@@ -175,6 +187,10 @@ export function HomePage() {
     setDifficulty("all");
     setMaxTime(null);
     setRecommendedRecipe(result.item.id, recommendationNonce);
+    trackEvent("recipe_recommended", {
+      mode: recommendationMode,
+      matchedIngredients: result.matchedIngredientIds.length,
+    });
     setRecommendationNotice(
       recommendationMode === "pantry" && pantryIngredients.length === 0
         ? copy.pantryFallback
@@ -298,6 +314,8 @@ export function HomePage() {
         </label>
       </div>
 
+      <PinnedTray items={pinnedItems} onRemove={removePinnedRecipe} />
+
       {recommendationNotice ? (
         <p className={styles.recommendationNotice} role="status">
           {recommendationNotice}
@@ -315,6 +333,8 @@ export function HomePage() {
             drawRecipeId={recommendedRecipeId ?? undefined}
             drawNonce={recommendationNonce || undefined}
             openLabel={locale === "en" ? "details" : "查看详情"}
+            pinnedIds={pinnedRecipeIds}
+            onPinnedChange={({ id }) => togglePinnedRecipe(id)}
             favoriteIds={user ? (favoritesQuery.data ?? []) : undefined}
             onFavoriteChange={({ id }, favorite) => handleFavoriteChange(id, favorite)}
             onOpen={(item) => navigate(`/recipes/${item.id}`)}

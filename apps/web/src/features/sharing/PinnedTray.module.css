@@ -1,0 +1,121 @@
+.tray {
+  margin: 0 0 18px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 24%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cook-color-card) 74%, transparent);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.head > span,
+.head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.head > span {
+  color: var(--cook-color-gold);
+  font-size: 12px;
+}
+
+.head svg,
+.head button svg,
+.remove svg,
+.close svg {
+  width: 15px;
+  height: 15px;
+}
+
+.head button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-control);
+  background: transparent;
+  color: var(--cook-color-gold);
+  cursor: pointer;
+}
+
+.items {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.thumb {
+  position: relative;
+  width: 160px;
+  flex: 0 0 160px;
+}
+
+.thumb > button:first-child {
+  width: 100%;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.remove {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--cook-color-line);
+  border-radius: 50%;
+  background: #110e09;
+  color: var(--cook-color-gold);
+  cursor: pointer;
+}
+
+.previewBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(0 0 0 / 80%);
+  backdrop-filter: blur(10px);
+}
+
+.previewModal {
+  position: relative;
+  width: min(900px, 100%);
+}
+
+.close {
+  position: absolute;
+  top: -44px;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-control);
+  background: #090704;
+  color: var(--cook-color-gold);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

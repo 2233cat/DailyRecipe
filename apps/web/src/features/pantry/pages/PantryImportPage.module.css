@@ -42,6 +42,34 @@
   cursor: pointer;
 }
 
+.nativeActions {
+  display: flex;
+  gap: 9px;
+}
+
+.nativeActions button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 46%, transparent);
+  border-radius: var(--cook-radius-control);
+  background: color-mix(in srgb, var(--cook-color-gold) 11%, transparent);
+  color: var(--cook-color-gold);
+  cursor: pointer;
+}
+
+.nativeActions button:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}
+
+.nativeActions svg {
+  width: 17px;
+  height: 17px;
+}
+
 .uploadButton input {
   display: none;
 }

@@ -1,8 +1,10 @@
 import type { ExpiryDateType, ExpirySource, StorageMethod } from "@cookcook/domain";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, CheckCircle2, LoaderCircle, Sparkles } from "lucide-react";
+import { Camera, CheckCircle2, Images, LoaderCircle, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { useAuth } from "../../../auth/auth-context";
+import { trackEvent } from "../../../lib/monitoring";
+import { capturePantryPhoto, isNativePlatform, pickPantryPhoto } from "../../../lib/native";
 import { useCatalogStore } from "../../recipes/model/catalog-store";
 import {
   analyzePantryImport,
@@ -35,6 +37,7 @@ export function PantryImportPage() {
   const queryClient = useQueryClient();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, DraftItem>>({});
+  const nativePlatform = isNativePlatform();
   const ingredientsQuery = useQuery({
     queryKey: ["ingredients"],
     queryFn: listIngredients,
@@ -93,7 +96,8 @@ export function PantryImportPage() {
       if (items.length === 0) throw new Error("No items selected.");
       return confirmPantryImport(sessionId, items);
     },
-    onSuccess: async () => {
+    onSuccess: async (confirmedCount) => {
+      trackEvent("pantry_import_confirmed", { itemCount: confirmedCount });
       await queryClient.invalidateQueries({ queryKey: ["pantry-lots", user?.id ?? "guest"] });
       await queryClient.invalidateQueries({
         queryKey: ["pantry-import-sessions", user?.id ?? "guest"],
@@ -143,15 +147,24 @@ export function PantryImportPage() {
     );
   }
 
-  const handleFiles = async (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
+  const uploadFiles = async (files: File[]) => {
     if (!files.length) return;
     const id = sessionId ?? (await createSession.mutateAsync()).id;
     for (const file of files) {
       await uploadImage.mutateAsync({ id, file });
     }
     await analyze.mutateAsync(id);
+    trackEvent("pantry_import_analyzed", { imageCount: files.length });
+  };
+
+  const handleFiles = async (event: ChangeEvent<HTMLInputElement>) => {
+    await uploadFiles(Array.from(event.target.files ?? []));
     event.target.value = "";
+  };
+
+  const handleNativePhoto = async (source: "camera" | "photos") => {
+    const file = source === "camera" ? await capturePantryPhoto() : await pickPantryPhoto();
+    if (file) await uploadFiles([file]);
   };
 
   const updateDraft = <Key extends keyof DraftItem>(
@@ -169,21 +182,42 @@ export function PantryImportPage() {
           <p className={styles.eyebrow}>CookCook · Vision import</p>
           <h1>{locale === "en" ? "Pantry photo import" : "拍照入库"}</h1>
         </div>
-        <label className={styles.uploadButton}>
-          {createSession.isPending || uploadImage.isPending || analyze.isPending ? (
-            <LoaderCircle className={styles.spin} aria-hidden="true" />
-          ) : (
-            <Camera aria-hidden="true" />
-          )}
-          <span>{locale === "en" ? "Choose photos" : "选择照片"}</span>
-          <input
-            accept="image/*"
-            capture="environment"
-            multiple
-            type="file"
-            onChange={handleFiles}
-          />
-        </label>
+        {nativePlatform ? (
+          <div className={styles.nativeActions}>
+            <button
+              type="button"
+              disabled={createSession.isPending || uploadImage.isPending || analyze.isPending}
+              onClick={() => void handleNativePhoto("camera")}
+            >
+              <Camera aria-hidden="true" />
+              {locale === "en" ? "Camera" : "拍照"}
+            </button>
+            <button
+              type="button"
+              disabled={createSession.isPending || uploadImage.isPending || analyze.isPending}
+              onClick={() => void handleNativePhoto("photos")}
+            >
+              <Images aria-hidden="true" />
+              {locale === "en" ? "Photos" : "相册"}
+            </button>
+          </div>
+        ) : (
+          <label className={styles.uploadButton}>
+            {createSession.isPending || uploadImage.isPending || analyze.isPending ? (
+              <LoaderCircle className={styles.spin} aria-hidden="true" />
+            ) : (
+              <Camera aria-hidden="true" />
+            )}
+            <span>{locale === "en" ? "Choose photos" : "选择照片"}</span>
+            <input
+              accept="image/*"
+              capture="environment"
+              multiple
+              type="file"
+              onChange={handleFiles}
+            />
+          </label>
+        )}
       </header>
 
       {activeSession ? (

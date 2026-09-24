@@ -1,6 +1,6 @@
 # CookCook
 
-面向年轻用户的私人化烹饪方案，M2 菜谱主页、M3 冰箱拍照入库和 M4 提醒通知已完成，当前进入 M5 分享与 Android 阶段。
+面向年轻用户的私人化烹饪方案，M2 至 M4 已完成，M5 分享与 Android、M6 上线加固已实现；Android APK 构建需要本机 Android SDK/JDK。
 
 ## 环境
 

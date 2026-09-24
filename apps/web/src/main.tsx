@@ -4,7 +4,11 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "@cookcook/ui/index.css";
 import { App } from "./App";
+import { AppErrorBoundary } from "./components/AppErrorBoundary";
+import { installGlobalMonitoring } from "./lib/monitoring";
 import { AuthProvider } from "./auth/AuthProvider";
+
+installGlobalMonitoring();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,7 +30,9 @@ createRoot(root).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <App />
+          <AppErrorBoundary>
+            <App />
+          </AppErrorBoundary>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

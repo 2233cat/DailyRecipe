@@ -1,16 +1,30 @@
-import { ArrowLeft, Languages, LogIn, LogOut, Refrigerator, Settings } from "lucide-react";
-import { useCallback, useState } from "react";
+import { ArrowLeft, Languages, LogIn, LogOut, Refrigerator, Settings, Shield } from "lucide-react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { AuthPanel } from "./auth/AuthPanel";
 import { useAuth } from "./auth/auth-context";
 import { NotificationCenter } from "./features/notifications/NotificationCenter";
-import { PantryImportPage } from "./features/pantry/pages/PantryImportPage";
-import { PantryPage } from "./features/pantry/pages/PantryPage";
-import { SettingsPage } from "./features/settings/pages/SettingsPage";
 import { useCatalogStore } from "./features/recipes/model/catalog-store";
 import { HomePage } from "./features/recipes/pages/HomePage";
 import { RecipeDetailPage } from "./features/recipes/pages/RecipeDetailPage";
 import styles from "./App.module.css";
+
+const PantryImportPage = lazy(() =>
+  import("./features/pantry/pages/PantryImportPage").then((module) => ({
+    default: module.PantryImportPage,
+  })),
+);
+const PantryPage = lazy(() =>
+  import("./features/pantry/pages/PantryPage").then((module) => ({ default: module.PantryPage })),
+);
+const PrivacyPage = lazy(() =>
+  import("./features/privacy/PrivacyPage").then((module) => ({ default: module.PrivacyPage })),
+);
+const SettingsPage = lazy(() =>
+  import("./features/settings/pages/SettingsPage").then((module) => ({
+    default: module.SettingsPage,
+  })),
+);
 
 export function App() {
   const { configured, signOut, user } = useAuth();
@@ -35,6 +49,10 @@ export function App() {
             <Link className={styles.navLink} to="/settings">
               <Settings aria-hidden="true" />
               <span>{locale === "en" ? "Settings" : "设置"}</span>
+            </Link>
+            <Link className={styles.navLink} to="/privacy">
+              <Shield aria-hidden="true" />
+              <span>{locale === "en" ? "Privacy" : "隐私"}</span>
             </Link>
           </nav>
         </div>
@@ -90,14 +108,17 @@ export function App() {
             </Link>
           </div>
         ) : null}
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/recipes/:recipeId" element={<RecipeDetailPage />} />
-          <Route path="/pantry" element={<PantryPage />} />
-          <Route path="/pantry/import" element={<PantryImportPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<HomePage />} />
-        </Routes>
+        <Suspense fallback={<p className={styles.routeFallback}>Loading...</p>}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/recipes/:recipeId" element={<RecipeDetailPage />} />
+            <Route path="/pantry" element={<PantryPage />} />
+            <Route path="/pantry/import" element={<PantryImportPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </Suspense>
       </main>
 
       <AuthPanel open={authOpen} onClose={closeAuth} />

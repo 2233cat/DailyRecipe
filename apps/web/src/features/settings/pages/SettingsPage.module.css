@@ -64,6 +64,31 @@
   color: var(--cook-color-text);
 }
 
+.nativePush {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 44%, transparent);
+  border-radius: var(--cook-radius-control);
+  background: transparent;
+  color: var(--cook-color-gold);
+  cursor: pointer;
+}
+
+.nativePush svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pushStatus {
+  margin: 0;
+  color: var(--cook-color-text-muted);
+  font-size: 11px;
+}
+
 .toggle {
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -99,4 +124,54 @@
   margin: 100px auto;
   color: var(--cook-color-text-muted);
   text-align: center;
+}
+
+.dangerZone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 22px;
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, #bd6658 38%, transparent);
+  border-radius: 8px;
+}
+
+.dangerZone h2 {
+  margin: 0;
+  color: #e49b8e;
+  font-family: var(--cook-font-title);
+  font-weight: 300;
+}
+
+.dangerZone p {
+  margin: 6px 0 0;
+  color: var(--cook-color-text-muted);
+  font-size: 11px;
+}
+
+.dangerZone button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, #bd6658 65%, transparent);
+  border-radius: var(--cook-radius-control);
+  background: transparent;
+  color: #e49b8e;
+  cursor: pointer;
+}
+
+.dangerZone button svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 560px) {
+  .dangerZone {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

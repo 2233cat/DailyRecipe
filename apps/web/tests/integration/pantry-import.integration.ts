@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -48,12 +49,7 @@ describe.skipIf(!runEdgeTests)("pantry vision import", () => {
     expect(sessionError).toBeNull();
 
     const objectKey = `${userId}/${session!.id}/test.png`;
-    const png = Uint8Array.from(
-      Buffer.from(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-        "base64",
-      ),
-    );
+    const png = await readFile(new URL("../fixtures/milk-product.png", import.meta.url));
     const { error: uploadError } = await client.storage
       .from("pantry-imports")
       .upload(objectKey, new Blob([png], { type: "image/png" }), {

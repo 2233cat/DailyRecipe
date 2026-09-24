@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, Save } from "lucide-react";
+import { BellRing, Save, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../../../auth/auth-context";
+import { deleteCurrentAccount } from "../../../auth/account-repository";
 import {
   getNotificationPreference,
   saveNotificationPreference,
 } from "../../notifications/api/notification-repository";
 import { useCatalogStore } from "../../recipes/model/catalog-store";
+import { enableNativePush, isNativePlatform } from "../../../lib/native";
 import styles from "./SettingsPage.module.css";
 
 interface PreferenceForm {
@@ -28,11 +30,16 @@ export function SettingsPage() {
   const locale = useCatalogStore((state) => state.locale);
   const queryClient = useQueryClient();
   const [form, setForm] = useState<PreferenceForm>(defaultPreference);
+  const [pushStatus, setPushStatus] = useState<"idle" | "enabled" | "denied">("idle");
+  const nativePlatform = isNativePlatform();
   const preferenceKey = ["notification-preference", user?.id ?? "guest"] as const;
   const preferenceQuery = useQuery({
     queryKey: preferenceKey,
     queryFn: getNotificationPreference,
     enabled: configured && Boolean(user),
+  });
+  const deleteMutation = useMutation({
+    mutationFn: deleteCurrentAccount,
   });
   const saveMutation = useMutation({
     mutationFn: () =>
@@ -74,6 +81,11 @@ export function SettingsPage() {
           reminderTime: "Reminder time",
           timezone: "UTC offset (minutes; Beijing is 480)",
           save: "Save",
+          androidPush: "Enable Android notifications",
+          pushEnabled: "Android notifications enabled",
+          pushDenied: "Notification permission was not granted",
+          deleteAccount: "Delete account",
+          deleteHint: "This permanently deletes the account and personal data.",
           login: "Sign in to configure reminders.",
         }
       : {
@@ -84,6 +96,11 @@ export function SettingsPage() {
           reminderTime: "提醒时间",
           timezone: "时区偏移（分钟，北京时间填 480）",
           save: "保存",
+          androidPush: "启用 Android 通知",
+          pushEnabled: "Android 通知已启用",
+          pushDenied: "未获得通知权限",
+          deleteAccount: "删除账号",
+          deleteHint: "此操作会永久删除账号和个人数据。",
           login: "登录后配置提醒。",
         };
 
@@ -103,6 +120,26 @@ export function SettingsPage() {
           <BellRing aria-hidden="true" />
           <h2>{copy.reminders}</h2>
         </div>
+
+        {nativePlatform ? (
+          <button
+            className={styles.nativePush}
+            type="button"
+            onClick={() => {
+              void enableNativePush().then((enabled) =>
+                setPushStatus(enabled ? "enabled" : "denied"),
+              );
+            }}
+          >
+            <BellRing aria-hidden="true" />
+            {copy.androidPush}
+          </button>
+        ) : null}
+        {pushStatus !== "idle" ? (
+          <p className={styles.pushStatus}>
+            {pushStatus === "enabled" ? copy.pushEnabled : copy.pushDenied}
+          </p>
+        ) : null}
 
         <label className={styles.toggle}>
           <span>{copy.enabled}</span>
@@ -161,6 +198,23 @@ export function SettingsPage() {
           {copy.save}
         </button>
       </form>
+
+      <section className={styles.dangerZone}>
+        <div>
+          <h2>{copy.deleteAccount}</h2>
+          <p>{copy.deleteHint}</p>
+        </div>
+        <button
+          type="button"
+          disabled={deleteMutation.isPending}
+          onClick={() => {
+            if (window.confirm(copy.deleteHint)) deleteMutation.mutate();
+          }}
+        >
+          <Trash2 aria-hidden="true" />
+          {copy.deleteAccount}
+        </button>
+      </section>
     </div>
   );
 }

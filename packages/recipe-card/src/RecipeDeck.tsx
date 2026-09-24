@@ -22,7 +22,9 @@ export interface RecipeDeckProps {
   drawNonce?: number;
   openLabel?: string;
   favoriteIds?: readonly string[];
+  pinnedIds?: readonly string[];
   onFavoriteChange?: (item: RecipeCatalogItem, favorite: boolean) => void;
+  onPinnedChange?: (item: RecipeCatalogItem, pinned: boolean) => void;
   onOpen?: (item: RecipeCatalogItem) => void;
 }
 
@@ -57,13 +59,15 @@ export function RecipeDeck({
   drawNonce,
   openLabel = "查看详情",
   favoriteIds,
+  pinnedIds,
+  onPinnedChange,
   onFavoriteChange,
   onOpen,
 }: RecipeDeckProps) {
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const [flipped, setFlipped] = useState(false);
   const [localFavoriteIds, setLocalFavoriteIds] = useState<Set<string>>(() => new Set());
-  const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
+  const [localPinnedIds, setLocalPinnedIds] = useState<Set<string>>(() => new Set());
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const didSwipe = useRef(false);
 
@@ -95,8 +99,11 @@ export function RecipeDeck({
   const isFavorite = favoriteIds
     ? favoriteIds.includes(currentItem.id)
     : localFavoriteIds.has(currentItem.id);
-  const isPinned = pinnedIds.has(currentItem.id);
-  const pinLimitReached = !isPinned && pinnedIds.size >= MAX_PINNED_RECIPES;
+  const isPinned = pinnedIds
+    ? pinnedIds.includes(currentItem.id)
+    : localPinnedIds.has(currentItem.id);
+  const pinnedCount = pinnedIds?.length ?? localPinnedIds.size;
+  const pinLimitReached = !isPinned && pinnedCount >= MAX_PINNED_RECIPES;
 
   const selectIndex = (index: number) => {
     setActiveIndex(index);
@@ -145,12 +152,16 @@ export function RecipeDeck({
 
   const togglePinned = () => {
     if (pinLimitReached) return;
-    setPinnedIds((current) => {
-      const next = new Set(current);
-      if (next.has(currentItem.id)) next.delete(currentItem.id);
-      else next.add(currentItem.id);
-      return next;
-    });
+    const nextPinned = !isPinned;
+    if (!pinnedIds) {
+      setLocalPinnedIds((current) => {
+        const next = new Set(current);
+        if (nextPinned) next.add(currentItem.id);
+        else next.delete(currentItem.id);
+        return next;
+      });
+    }
+    onPinnedChange?.(currentItem, nextPinned);
   };
 
   const handleLayerKeyDown = (event: KeyboardEvent<HTMLDivElement>, index: number) => {
@@ -263,7 +274,7 @@ export function RecipeDeck({
             {String(activeIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
           </span>
           <span className={styles.pinCounter}>
-            菜单 {pinnedIds.size} / {MAX_PINNED_RECIPES}
+            菜单 {pinnedCount} / {MAX_PINNED_RECIPES}
           </span>
           <button className={styles.openButton} type="button" onClick={() => onOpen?.(currentItem)}>
             {openLabel}

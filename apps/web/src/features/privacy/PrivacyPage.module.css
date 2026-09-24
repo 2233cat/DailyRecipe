@@ -1,0 +1,41 @@
+.page {
+  width: min(100%, 800px);
+  margin: 0 auto;
+}
+
+.page header {
+  margin-bottom: 26px;
+}
+
+.page header p {
+  margin: 0 0 8px;
+  color: var(--cook-color-text-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.page h1 {
+  margin: 0;
+  color: var(--cook-color-gold);
+  font-family: var(--cook-font-title);
+  font-size: clamp(34px, 5vw, 54px);
+  font-weight: 300;
+}
+
+.page section {
+  padding: 20px 0;
+  border-top: 1px solid var(--cook-color-line);
+}
+
+.page h2 {
+  margin: 0 0 10px;
+  color: var(--cook-color-gold-soft);
+  font-family: var(--cook-font-title);
+  font-weight: 300;
+}
+
+.page p {
+  margin: 0;
+  color: var(--cook-color-text-muted);
+  line-height: 1.75;
+}

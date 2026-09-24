@@ -15,6 +15,7 @@ interface CatalogState {
   recommendationMode: RecommendationMode | null;
   recommendationNonce: number;
   recommendedRecipeId: string | null;
+  pinnedRecipeIds: string[];
   setQuery: (query: string) => void;
   setActiveTag: (tag: string) => void;
   setCuisine: (cuisine: string) => void;
@@ -24,6 +25,8 @@ interface CatalogState {
   setLocale: (locale: Locale) => void;
   requestRecommendation: (mode: RecommendationMode) => void;
   setRecommendedRecipe: (recipeId: string, nonce: number) => void;
+  togglePinnedRecipe: (recipeId: string) => void;
+  removePinnedRecipe: (recipeId: string) => void;
 }
 
 export const useCatalogStore = create<CatalogState>((set) => ({
@@ -37,6 +40,7 @@ export const useCatalogStore = create<CatalogState>((set) => ({
   recommendationMode: null,
   recommendationNonce: 0,
   recommendedRecipeId: null,
+  pinnedRecipeIds: [],
   setQuery: (query) => set({ query }),
   setActiveTag: (activeTag) => set({ activeTag }),
   setCuisine: (cuisine) => set({ cuisine }),
@@ -49,6 +53,18 @@ export const useCatalogStore = create<CatalogState>((set) => ({
       recommendationMode,
       recommendationNonce: state.recommendationNonce + 1,
       recommendedRecipeId: null,
+    })),
+  togglePinnedRecipe: (recipeId) =>
+    set((state) => {
+      if (state.pinnedRecipeIds.includes(recipeId)) {
+        return { pinnedRecipeIds: state.pinnedRecipeIds.filter((id) => id !== recipeId) };
+      }
+      if (state.pinnedRecipeIds.length >= 5) return state;
+      return { pinnedRecipeIds: [...state.pinnedRecipeIds, recipeId] };
+    }),
+  removePinnedRecipe: (recipeId) =>
+    set((state) => ({
+      pinnedRecipeIds: state.pinnedRecipeIds.filter((id) => id !== recipeId),
     })),
   setRecommendedRecipe: (recommendedRecipeId, recommendationNonce) =>
     set((state) =>

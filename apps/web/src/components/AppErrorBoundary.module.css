@@ -1,0 +1,28 @@
+.fallback {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: #080604;
+  color: var(--cook-color-text-muted);
+  text-align: center;
+}
+
+.fallback h1 {
+  margin: 0;
+  color: var(--cook-color-gold);
+  font-family: var(--cook-font-title);
+  font-weight: 300;
+}
+
+.fallback button {
+  min-height: 40px;
+  justify-self: center;
+  padding: 0 16px;
+  border: 1px solid var(--cook-color-gold);
+  border-radius: var(--cook-radius-control);
+  background: transparent;
+  color: var(--cook-color-gold);
+  cursor: pointer;
+}
