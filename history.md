@@ -79,3 +79,11 @@
 - 生成 Capacitor Android 工程并接入相机、相册、文件保存、系统分享和 FCM 令牌注册。
 - 完成 M6 错误监控、错误边界、关键行为分析、隐私页、账号级联删除、发布、回滚和备份文档。
 - 执行本地数据库备份演练并实际生成菜单分享 PNG。
+
+## 2026-09-25
+
+- 搭建项目本地 Android 构建环境：Microsoft OpenJDK 21、Android SDK 36、Build Tools 36 和 platform-tools，并将临时工具与 Gradle 缓存放在 `.tools/`。
+- 使用腾讯 Gradle 与阿里云/华为 Maven 镜像绕过当前网络不可达的 Gradle 官方分发源和插件源，完成 Capacitor Android 资源同步。
+- 成功执行 `assembleDebug`，生成 11,223,960 字节的 `artifacts/cookcook-debug.apk`，SHA-256 为 `934A54B6F4BFA43109AC43E5B9AF9BF38CED939C472EA56BD2563D6E57A780AB`。
+- APK 已通过 v2 签名校验，确认包名为 `com.cookcook.app`、minSdk 24、targetSdk 36，并包含相机、图片、通知和网络权限。
+- 当前没有连接 Android 真机或模拟器，相机、相册、系统分享和 FCM 实机链路仍待设备验收；生产 release 签名仍需正式 keystore。

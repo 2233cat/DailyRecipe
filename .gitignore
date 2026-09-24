@@ -4,6 +4,7 @@ coverage/
 artifacts/
 .vite/
 .turbo/
+.tools/
 *.tsbuildinfo
 *.log
 .env
