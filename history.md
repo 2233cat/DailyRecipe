@@ -87,3 +87,4 @@
 - 成功执行 `assembleDebug`，生成 11,223,960 字节的 `artifacts/cookcook-debug.apk`，SHA-256 为 `934A54B6F4BFA43109AC43E5B9AF9BF38CED939C472EA56BD2563D6E57A780AB`。
 - APK 已通过 v2 签名校验，确认包名为 `com.cookcook.app`、minSdk 24、targetSdk 36，并包含相机、图片、通知和网络权限。
 - 当前没有连接 Android 真机或模拟器，相机、相册、系统分享和 FCM 实机链路仍待设备验收；生产 release 签名仍需正式 keystore。
+- 重启无响应的 Docker Desktop 后恢复本地 Supabase，并在 mock 视觉 Provider 下运行完整 Supabase/Edge 集成测试，7 项全部通过。
