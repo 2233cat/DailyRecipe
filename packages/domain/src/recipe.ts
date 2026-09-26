@@ -83,6 +83,7 @@ export const RecipeCardContentSchema = z.object({
     z.object({
       name: z.string().min(1),
       amount: z.string().min(1),
+      optional: z.boolean().optional(),
     }),
   ),
   steps: z.array(z.string().min(1)),

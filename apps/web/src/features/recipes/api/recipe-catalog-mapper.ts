@@ -66,6 +66,7 @@ export function mapRecipeCatalogRow(
       ingredients: ingredients.map((ingredient, index) => ({
         name: localized?.ingredient_lines[index] ?? ingredient.raw_text ?? ingredient.name,
         amount: `${formatAmount(ingredient.amount, ingredient.unit)}${ingredient.is_optional ? " · 可选" : ""}`,
+        ...(ingredient.is_optional ? { optional: true } : {}),
       })),
       steps: steps.map((step, index) => localized?.step_lines[index] ?? step.instruction),
       time: `${row.time_minutes} MIN`,

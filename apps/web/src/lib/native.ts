@@ -61,6 +61,18 @@ export async function saveAndShareImage(dataUrl: string, fileName: string) {
   return saved.uri;
 }
 
+export async function shareText(title: string, text: string) {
+  if (isNativePlatform()) {
+    await Share.share({ title, text, dialogTitle: title });
+    return;
+  }
+  if (navigator.share) {
+    await navigator.share({ title, text });
+    return;
+  }
+  throw new Error("Text sharing is not supported on this platform.");
+}
+
 export async function enableNativePush() {
   if (!isNativePlatform()) return false;
   let permission = await PushNotifications.checkPermissions();

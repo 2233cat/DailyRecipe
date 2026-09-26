@@ -1,3 +1,5 @@
+import { ingredientNamesMatch } from "./ingredient-matching";
+
 export interface RecipeRecommendationCandidate {
   recipeId: string;
   ingredientNames: string[];
@@ -18,29 +20,11 @@ export interface RecipeRecommendation {
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
-function normalizeIngredientName(value: string) {
-  return value
-    .normalize("NFKC")
-    .toLocaleLowerCase()
-    .replace(/[\s·,，.。()（）\-_/]/g, "");
-}
-
 function matchesIngredient(
   recipeIngredient: string,
   pantryIngredient: PantryRecommendationIngredient,
 ) {
-  const recipeName = normalizeIngredientName(recipeIngredient);
-  if (recipeName.length < 2) return false;
-
-  return pantryIngredient.names.some((name) => {
-    const pantryName = normalizeIngredientName(name);
-    return (
-      pantryName.length >= 2 &&
-      (recipeName === pantryName ||
-        recipeName.includes(pantryName) ||
-        pantryName.includes(recipeName))
-    );
-  });
+  return pantryIngredient.names.some((name) => ingredientNamesMatch(recipeIngredient, name));
 }
 
 function expiryWeight(expiresOn: string, today: string) {

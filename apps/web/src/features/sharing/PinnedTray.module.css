@@ -21,6 +21,13 @@
   gap: 7px;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .head > span {
   color: var(--cook-color-gold);
   font-size: 12px;
@@ -117,5 +124,9 @@
   .head {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .actions {
+    width: 100%;
   }
 }

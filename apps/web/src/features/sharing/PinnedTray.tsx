@@ -1,11 +1,14 @@
 import type { RecipeCatalogItem } from "@cookcook/domain";
 import { RecipeCard } from "@cookcook/recipe-card";
-import { Pin, Share2, X } from "lucide-react";
+import { Pin, Share2, ShoppingBasket, X } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { useCatalogStore } from "../recipes/model/catalog-store";
 import { trackEvent } from "../../lib/monitoring";
 const ShareModal = lazy(() =>
   import("./ShareModal").then((module) => ({ default: module.ShareModal })),
+);
+const ShoppingListModal = lazy(() =>
+  import("./ShoppingListModal").then((module) => ({ default: module.ShoppingListModal })),
 );
 import styles from "./PinnedTray.module.css";
 
@@ -18,6 +21,7 @@ export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
   const locale = useCatalogStore((state) => state.locale);
   const [preview, setPreview] = useState<RecipeCatalogItem | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [shoppingOpen, setShoppingOpen] = useState(false);
 
   if (items.length === 0) return null;
 
@@ -29,16 +33,28 @@ export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
             <Pin aria-hidden="true" />
             {locale === "en" ? "Pinned menu" : "菜单"} {items.length}/5
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              trackEvent("share_menu_open", { count: items.length });
-              setShareOpen(true);
-            }}
-          >
-            <Share2 aria-hidden="true" />
-            {locale === "en" ? "Share" : "分享菜单"}
-          </button>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              onClick={() => {
+                trackEvent("shopping_list_open", { count: items.length });
+                setShoppingOpen(true);
+              }}
+            >
+              <ShoppingBasket aria-hidden="true" />
+              {locale === "en" ? "Shopping list" : "采购清单"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                trackEvent("share_menu_open", { count: items.length });
+                setShareOpen(true);
+              }}
+            >
+              <Share2 aria-hidden="true" />
+              {locale === "en" ? "Share" : "分享菜单"}
+            </button>
+          </div>
         </header>
         <div className={styles.items}>
           {items.map((item) => (
@@ -80,6 +96,12 @@ export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
       {shareOpen ? (
         <Suspense fallback={null}>
           <ShareModal items={items} locale={locale} onClose={() => setShareOpen(false)} />
+        </Suspense>
+      ) : null}
+
+      {shoppingOpen ? (
+        <Suspense fallback={null}>
+          <ShoppingListModal items={items} locale={locale} onClose={() => setShoppingOpen(false)} />
         </Suspense>
       ) : null}
     </>

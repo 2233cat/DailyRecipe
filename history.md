@@ -88,3 +88,11 @@
 - APK 已通过 v2 签名校验，确认包名为 `com.cookcook.app`、minSdk 24、targetSdk 36，并包含相机、图片、通知和网络权限。
 - 当前没有连接 Android 真机或模拟器，相机、相册、系统分享和 FCM 实机链路仍待设备验收；生产 release 签名仍需正式 keystore。
 - 重启无响应的 Docker Desktop 后恢复本地 Supabase，并在 mock 视觉 Provider 下运行完整 Supabase/Edge 集成测试，7 项全部通过。
+
+## 2026-09-26
+
+- 新增采购清单领域规则：汇总已选菜谱食材，按标准名称、英文名和别名与已确认且未过期的冰箱库存匹配，并分离待购买、已有和可选食材。
+- 菜单图钉区新增采购清单入口，支持勾选、复制文本、复制 `cookcook.purchase-list/v1` JSON 和系统分享。
+- 明确外部采购双路线：盒马 API 在取得官方凭证后通过服务端适配器接入；首版可用 Shizuku Agent 接收清单并在支付前人工确认。
+- 在 `agent.md` 记录 Android 真机、生产签名、FCM、Git 远端、生产发布、盒马 API 和 Shizuku 实机验证的依赖执行顺序。
+- 记录本机 `C:` 盘空间为 0 的环境阻塞，并将测试临时目录切换到项目盘后完成采购清单移动端尺寸复测。
