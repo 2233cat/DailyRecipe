@@ -62,7 +62,6 @@ export function HomePage() {
   const setMaxTime = useCatalogStore((state) => state.setMaxTime);
   const setRecommendedRecipe = useCatalogStore((state) => state.setRecommendedRecipe);
   const togglePinnedRecipe = useCatalogStore((state) => state.togglePinnedRecipe);
-  const removePinnedRecipe = useCatalogStore((state) => state.removePinnedRecipe);
   const [recommendationNotice, setRecommendationNotice] = useState<string | null>(null);
   const handledRecommendationNonce = useRef(0);
   const deferredQuery = useDeferredValue(query.trim());
@@ -314,7 +313,7 @@ export function HomePage() {
         </label>
       </div>
 
-      <PinnedTray items={pinnedItems} onRemove={removePinnedRecipe} />
+      <PinnedTray items={pinnedItems} />
 
       {recommendationNotice ? (
         <p className={styles.recommendationNotice} role="status">

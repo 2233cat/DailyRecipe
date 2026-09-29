@@ -42,23 +42,32 @@ export async function pickPantryPhoto() {
   return photo.base64String ? base64ToFile(photo.base64String, photo.format || "jpeg") : null;
 }
 
-export async function saveAndShareImage(dataUrl: string, fileName: string) {
+export interface ShareImage {
+  dataUrl: string;
+  fileName: string;
+}
+
+export async function saveAndShareImages(images: ShareImage[], title: string) {
   if (!isNativePlatform()) return null;
-  const base64 = dataUrl.split(",")[1];
-  if (!base64) throw new Error("Invalid PNG data URL");
-  const saved = await Filesystem.writeFile({
-    path: `CookCook/${fileName}`,
-    data: base64,
-    directory: Directory.Documents,
-    recursive: true,
-  });
+  const saved = await Promise.all(
+    images.map(async ({ dataUrl, fileName }) => {
+      const base64 = dataUrl.split(",")[1];
+      if (!base64) throw new Error("Invalid PNG data URL");
+      return Filesystem.writeFile({
+        path: `CookCook/${fileName}`,
+        data: base64,
+        directory: Directory.Documents,
+        recursive: true,
+      });
+    }),
+  );
   await Share.share({
-    title: "CookCook",
-    text: "CookCook menu",
-    url: saved.uri,
-    dialogTitle: "Share CookCook menu",
+    title,
+    text: title,
+    files: saved.map((file) => file.uri),
+    dialogTitle: title,
   });
-  return saved.uri;
+  return saved.map((file) => file.uri);
 }
 
 export async function shareText(title: string, text: string) {

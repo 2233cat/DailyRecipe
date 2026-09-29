@@ -68,17 +68,81 @@
   padding: 0 18px 18px;
 }
 
-.canvas {
+.previewToolbar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 10px;
+  pointer-events: none;
+}
+
+.flipToggle {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 42%, transparent);
+  border-radius: var(--cook-radius-control);
+  background: rgb(9 7 4 / 88%);
+  color: var(--cook-color-gold);
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+}
+
+.flipToggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.flipStage {
+  position: relative;
   width: min(720px, 100%);
   margin: 0 auto;
-  box-sizing: border-box;
+  perspective: 2200px;
+}
+
+.flipShell {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 760ms cubic-bezier(0.2, 0.72, 0.2, 1);
+}
+
+.flipShell[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.flipFace {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   background: radial-gradient(circle at 50% 0%, rgb(160 111 26 / 15%), transparent 42%), #080604;
+  backface-visibility: hidden;
+}
+
+.flipBack {
+  transform: rotateY(180deg);
 }
 
 .cardStack {
   display: grid;
   gap: 0;
+}
+
+.captureLayer {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  pointer-events: none;
+}
+
+.captureCanvas {
+  width: 720px;
+  background: #080604;
 }
 
 .actions {

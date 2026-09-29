@@ -1,6 +1,6 @@
 import type { RecipeCatalogItem } from "@cookcook/domain";
 import { RecipeCard } from "@cookcook/recipe-card";
-import { Pin, Share2, ShoppingBasket, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pin, Share2, ShoppingBasket, X } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useCatalogStore } from "../recipes/model/catalog-store";
 import { trackEvent } from "../../lib/monitoring";
@@ -14,23 +14,34 @@ import styles from "./PinnedTray.module.css";
 
 export interface PinnedTrayProps {
   items: RecipeCatalogItem[];
-  onRemove: (recipeId: string) => void;
 }
 
-export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
+export function PinnedTray({ items }: PinnedTrayProps) {
   const locale = useCatalogStore((state) => state.locale);
-  const [preview, setPreview] = useState<RecipeCatalogItem | null>(null);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [shoppingOpen, setShoppingOpen] = useState(false);
+  const preview = previewIndex === null ? null : (items[previewIndex] ?? null);
 
   useEffect(() => {
-    if (!preview) return;
+    if (previewIndex === null) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPreview(null);
+      if (event.key === "Escape") setPreviewIndex(null);
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [preview]);
+  }, [previewIndex]);
+
+  useEffect(() => {
+    if (previewIndex === null) return;
+    if (items.length === 0) setPreviewIndex(null);
+    else if (previewIndex >= items.length) setPreviewIndex(items.length - 1);
+  }, [items.length, previewIndex]);
+
+  const movePreview = (direction: -1 | 1) => {
+    if (items.length < 2 || previewIndex === null) return;
+    setPreviewIndex((previewIndex + direction + items.length) % items.length);
+  };
 
   if (items.length === 0) return null;
 
@@ -65,29 +76,16 @@ export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
             </button>
           </div>
         </header>
-        <div className={styles.items}>
-          {items.map((item) => (
-            <div className={styles.thumb} key={item.id}>
-              <button
-                type="button"
-                aria-label={locale === "en" ? `Open ${item.card.title}` : `打开 ${item.card.title}`}
-                onClick={() => setPreview(item)}
-              >
-                <span className={styles.thumbScale}>
-                  <RecipeCard recipe={item.card} interactive={false} />
-                </span>
-              </button>
-              <button
-                className={styles.remove}
-                type="button"
-                aria-label={
-                  locale === "en" ? `Remove ${item.card.title}` : `移出 ${item.card.title}`
-                }
-                onClick={() => onRemove(item.id)}
-              >
-                <X aria-hidden="true" />
-              </button>
-            </div>
+        <div className={styles.names}>
+          {items.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={previewIndex === index}
+              onClick={() => setPreviewIndex(index)}
+            >
+              {item.card.title}
+            </button>
           ))}
         </div>
       </section>
@@ -98,7 +96,7 @@ export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
           role="dialog"
           aria-modal="true"
           onClick={(event) => {
-            if (event.target === event.currentTarget) setPreview(null);
+            if (event.target === event.currentTarget) setPreviewIndex(null);
           }}
         >
           <div className={styles.previewModal} onClick={(event) => event.stopPropagation()}>
@@ -106,11 +104,37 @@ export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
               className={styles.close}
               type="button"
               aria-label={locale === "en" ? "Close" : "关闭"}
-              onClick={() => setPreview(null)}
+              onClick={() => setPreviewIndex(null)}
             >
               <X aria-hidden="true" />
             </button>
-            <RecipeCard recipe={preview.card} data-testid="preview-card" />
+            <div className={styles.previewPager}>
+              <button
+                className={styles.previous}
+                type="button"
+                aria-label={locale === "en" ? "Previous pinned recipe" : "上一张食谱卡"}
+                disabled={items.length < 2}
+                onClick={() => movePreview(-1)}
+              >
+                <ArrowLeft aria-hidden="true" />
+              </button>
+              <RecipeCard
+                key={preview.id}
+                recipe={preview.card}
+                defaultFlipped
+                className={styles.previewCard}
+                data-testid="preview-card"
+              />
+              <button
+                className={styles.next}
+                type="button"
+                aria-label={locale === "en" ? "Next pinned recipe" : "下一张食谱卡"}
+                disabled={items.length < 2}
+                onClick={() => movePreview(1)}
+              >
+                <ArrowRight aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
