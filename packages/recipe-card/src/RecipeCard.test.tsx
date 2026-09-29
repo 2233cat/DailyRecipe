@@ -30,4 +30,13 @@ describe("RecipeCard", () => {
     expect(card).toHaveAttribute("data-flipped", "false");
     expect(card).toHaveAttribute("tabindex", "-1");
   });
+
+  it("supports a seamless presentation for stacked sharing images", () => {
+    render(<RecipeCard recipe={sampleRecipeCard} seamless />);
+
+    expect(screen.getByRole("button", { name: /香煎牛肝/ })).toHaveAttribute(
+      "data-seamless",
+      "true",
+    );
+  });
 });

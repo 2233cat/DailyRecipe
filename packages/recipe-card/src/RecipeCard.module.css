@@ -437,6 +437,15 @@
   }
 }
 
+.card.seamless {
+  --rc-radius: 0;
+}
+
+.card.seamless .face {
+  border-radius: 0;
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flipShell {
     transition-duration: 1ms;

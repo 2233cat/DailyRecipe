@@ -66,11 +66,21 @@
 
 .thumb > button:first-child {
   width: 100%;
+  aspect-ratio: 3 / 2;
   display: block;
+  overflow: hidden;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+.thumbScale {
+  width: 200%;
+  display: block;
+  transform: scale(0.5);
+  transform-origin: top left;
+  pointer-events: none;
 }
 
 .remove {
@@ -95,7 +105,7 @@
   z-index: 250;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: clamp(28px, 7vw, 80px);
   background: rgb(0 0 0 / 80%);
   backdrop-filter: blur(10px);
 }
@@ -103,6 +113,7 @@
 .previewModal {
   position: relative;
   width: min(900px, 100%);
+  cursor: default;
 }
 
 .close {

@@ -4,7 +4,6 @@ import { toPng } from "html-to-image";
 import { Download, LoaderCircle, Share2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { isNativePlatform, saveAndShareImage } from "../../lib/native";
-import { selectShareTemplate, type ShareTemplate } from "./model/share-template";
 import styles from "./ShareModal.module.css";
 
 export interface ShareModalProps {
@@ -13,16 +12,9 @@ export interface ShareModalProps {
   onClose: () => void;
 }
 
-const templateClass: Record<ShareTemplate, string> = {
-  single: styles.single!,
-  list: styles.list!,
-  "cover-grid": styles.coverGrid!,
-};
-
 export function ShareModal({ items, locale, onClose }: ShareModalProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"idle" | "working" | "error">("idle");
-  const template = selectShareTemplate(items.length);
   const title = locale === "en" ? "Tonight's menu" : "今晚菜单";
 
   const generateImage = async () => {
@@ -88,17 +80,12 @@ export function ShareModal({ items, locale, onClose }: ShareModalProps) {
         </header>
 
         <div className={styles.previewViewport}>
-          <div className={`${styles.canvas} ${templateClass[template]}`} ref={canvasRef}>
-            <header className={styles.canvasHeader}>
-              <span>COOKCOOK</span>
-              <strong>{title}</strong>
-            </header>
-            <div className={styles.cardGrid}>
+          <div className={styles.canvas} ref={canvasRef}>
+            <div className={styles.cardStack}>
               {items.map((item) => (
-                <RecipeCard key={item.id} recipe={item.card} interactive={false} />
+                <RecipeCard key={item.id} recipe={item.card} interactive seamless />
               ))}
             </div>
-            <footer>cookcook · private recipe collection</footer>
           </div>
         </div>
 

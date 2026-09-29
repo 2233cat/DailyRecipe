@@ -24,6 +24,7 @@ export interface RecipeCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   defaultFlipped?: boolean;
   interactive?: boolean;
   stack?: boolean;
+  seamless?: boolean;
   onFlippedChange?: (flipped: boolean) => void;
 }
 
@@ -39,6 +40,7 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
     defaultFlipped = false,
     interactive = true,
     stack = false,
+    seamless = false,
     onFlippedChange,
     className,
     onClick,
@@ -85,7 +87,12 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
     }
   };
 
-  const rootClassName = [styles.card, stack ? styles.stack : "", className]
+  const rootClassName = [
+    styles.card,
+    stack ? styles.stack : "",
+    seamless ? styles.seamless : "",
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -100,6 +107,7 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
       aria-pressed={interactive ? currentFlipped : undefined}
       data-flipped={currentFlipped}
       data-interactive={interactive}
+      data-seamless={seamless}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
     >

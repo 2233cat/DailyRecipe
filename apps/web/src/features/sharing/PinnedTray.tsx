@@ -1,7 +1,7 @@
 import type { RecipeCatalogItem } from "@cookcook/domain";
 import { RecipeCard } from "@cookcook/recipe-card";
 import { Pin, Share2, ShoppingBasket, X } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useCatalogStore } from "../recipes/model/catalog-store";
 import { trackEvent } from "../../lib/monitoring";
 const ShareModal = lazy(() =>
@@ -22,6 +22,15 @@ export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
   const [preview, setPreview] = useState<RecipeCatalogItem | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [shoppingOpen, setShoppingOpen] = useState(false);
+
+  useEffect(() => {
+    if (!preview) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPreview(null);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [preview]);
 
   if (items.length === 0) return null;
 
@@ -59,8 +68,14 @@ export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
         <div className={styles.items}>
           {items.map((item) => (
             <div className={styles.thumb} key={item.id}>
-              <button type="button" onClick={() => setPreview(item)}>
-                <RecipeCard recipe={item.card} interactive={false} />
+              <button
+                type="button"
+                aria-label={locale === "en" ? `Open ${item.card.title}` : `打开 ${item.card.title}`}
+                onClick={() => setPreview(item)}
+              >
+                <span className={styles.thumbScale}>
+                  <RecipeCard recipe={item.card} interactive={false} />
+                </span>
               </button>
               <button
                 className={styles.remove}
@@ -78,8 +93,15 @@ export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
       </section>
 
       {preview ? (
-        <div className={styles.previewBackdrop} role="dialog" aria-modal="true">
-          <div className={styles.previewModal}>
+        <div
+          className={styles.previewBackdrop}
+          role="dialog"
+          aria-modal="true"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setPreview(null);
+          }}
+        >
+          <div className={styles.previewModal} onClick={(event) => event.stopPropagation()}>
             <button
               className={styles.close}
               type="button"
@@ -88,7 +110,7 @@ export function PinnedTray({ items, onRemove }: PinnedTrayProps) {
             >
               <X aria-hidden="true" />
             </button>
-            <RecipeCard recipe={preview.card} />
+            <RecipeCard recipe={preview.card} data-testid="preview-card" />
           </div>
         </div>
       ) : null}
