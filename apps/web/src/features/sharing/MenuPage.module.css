@@ -1,0 +1,65 @@
+.page {
+  width: min(100%, 720px);
+  margin: 0 auto;
+}
+
+.page > header p {
+  margin: 0 0 8px;
+  color: var(--cook-color-text-muted);
+  font-size: 11px;
+}
+
+.page > header h1 {
+  margin: 0 0 24px;
+  color: var(--cook-color-gold);
+  font-family: var(--cook-font-title);
+  font-size: clamp(34px, 9vw, 48px);
+  font-weight: 300;
+  line-height: 1;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 46px 24px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: 22px;
+  background: var(--cook-color-card);
+  text-align: center;
+}
+
+.empty > svg {
+  width: 28px;
+  height: 28px;
+  color: var(--cook-color-text-muted);
+}
+
+.empty h2 {
+  margin: 0;
+  color: var(--cook-color-text);
+  font-family: var(--cook-font-title);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.empty p {
+  max-width: 320px;
+  margin: 0;
+  color: var(--cook-color-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.empty a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 4px;
+  padding: 0 18px;
+  border-radius: var(--cook-radius-control);
+  background: var(--cook-color-gold);
+  color: var(--cook-color-page);
+  font-size: 13px;
+  text-decoration: none;
+}

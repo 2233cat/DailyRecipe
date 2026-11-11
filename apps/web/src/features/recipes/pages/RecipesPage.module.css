@@ -1,0 +1,115 @@
+.page {
+  width: min(100%, 720px);
+  margin: 0 auto;
+}
+
+.header p {
+  margin: 0 0 8px;
+  color: var(--cook-color-text-muted);
+  font-size: 11px;
+}
+
+.header h1 {
+  margin: 0;
+  color: var(--cook-color-gold);
+  font-family: var(--cook-font-title);
+  font-size: clamp(34px, 9vw, 48px);
+  font-weight: 300;
+  line-height: 1;
+}
+
+.search {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 18px;
+  padding: 0 16px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: var(--cook-radius-control);
+  background: color-mix(in srgb, var(--cook-color-card) 88%, transparent);
+}
+
+.search svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--cook-color-gold);
+}
+
+.search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--cook-color-text);
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.card {
+  width: 100%;
+  min-height: 104px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--cook-color-line);
+  border-radius: 18px;
+  background: var(--cook-color-card);
+  color: var(--cook-color-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.number {
+  color: var(--cook-color-text-muted);
+  font-size: 10px;
+}
+
+.content {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.content strong {
+  color: var(--cook-color-text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.content small,
+.meta {
+  overflow: hidden;
+  color: var(--cook-color-text-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--cook-color-text-muted);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--cook-color-gold);
+  outline-offset: 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

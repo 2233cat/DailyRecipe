@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { App } from "./App";
@@ -106,5 +106,16 @@ describe("App", () => {
 
     expect(await screen.findByText("Private Kitchen")).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "查看 香煎牛肝" })).toBeInTheDocument();
+  });
+
+  it("provides five mobile navigation destinations", async () => {
+    const { container } = renderApp();
+
+    const navigation = container.querySelector<HTMLElement>('nav[aria-label="移动导航"]');
+    expect(navigation).not.toBeNull();
+    expect(navigation!.querySelectorAll("a")).toHaveLength(5);
+
+    fireEvent.click(within(navigation!).getByRole("link", { name: "菜谱", hidden: true }));
+    expect(await screen.findByRole("heading", { name: "菜谱" })).toBeInTheDocument();
   });
 });

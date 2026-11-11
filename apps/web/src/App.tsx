@@ -3,10 +3,13 @@ import { lazy, Suspense, useCallback, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { AuthPanel } from "./auth/AuthPanel";
 import { useAuth } from "./auth/auth-context";
+import { MobileTabBar } from "./components/MobileTabBar";
 import { NotificationCenter } from "./features/notifications/NotificationCenter";
 import { useCatalogStore } from "./features/recipes/model/catalog-store";
 import { HomePage } from "./features/recipes/pages/HomePage";
 import { RecipeDetailPage } from "./features/recipes/pages/RecipeDetailPage";
+import { RecipesPage } from "./features/recipes/pages/RecipesPage";
+import { MenuPage } from "./features/sharing/MenuPage";
 import styles from "./App.module.css";
 
 const PantryImportPage = lazy(() =>
@@ -33,6 +36,9 @@ export function App() {
   const locale = useCatalogStore((state) => state.locale);
   const setLocale = useCatalogStore((state) => state.setLocale);
   const closeAuth = useCallback(() => setAuthOpen(false), []);
+  const isMobileTabRoot = ["/recipes", "/menu", "/pantry", "/settings", "/privacy"].includes(
+    location.pathname,
+  );
 
   return (
     <div className={styles.app}>
@@ -101,7 +107,9 @@ export function App() {
 
       <main className={styles.main}>
         {location.pathname !== "/" ? (
-          <div className={styles.backBar}>
+          <div
+            className={`${styles.backBar} ${isMobileTabRoot ? styles.mobileTabRootBackBar : ""}`}
+          >
             <Link className={styles.backLink} to="/">
               <ArrowLeft aria-hidden="true" />
               {locale === "en" ? "Back to home" : "返回主页"}
@@ -112,6 +120,8 @@ export function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/recipes/:recipeId" element={<RecipeDetailPage />} />
+            <Route path="/recipes" element={<RecipesPage />} />
+            <Route path="/menu" element={<MenuPage />} />
             <Route path="/pantry" element={<PantryPage />} />
             <Route path="/pantry/import" element={<PantryImportPage />} />
             <Route path="/settings" element={<SettingsPage />} />
@@ -121,6 +131,7 @@ export function App() {
         </Suspense>
       </main>
 
+      <MobileTabBar />
       <AuthPanel open={authOpen} onClose={closeAuth} />
     </div>
   );

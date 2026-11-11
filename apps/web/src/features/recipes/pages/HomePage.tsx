@@ -93,11 +93,14 @@ export function HomePage() {
     queryFn: listPantryIngredients,
     enabled: configured && Boolean(user) && recommendationMode === "pantry",
   });
+  const displayName =
+    typeof user?.user_metadata?.display_name === "string" ? user.user_metadata.display_name : null;
 
   const copy =
     locale === "zh-CN"
       ? {
           eyebrow: "Private recipe collection",
+          greeting: displayName ? `欢迎，${displayName}` : "欢迎回来",
           title: "今天做什么",
           searchLabel: "搜索食谱",
           search: "搜索菜名、标签或食材",
@@ -112,6 +115,7 @@ export function HomePage() {
         }
       : {
           eyebrow: "Private recipe collection",
+          greeting: displayName ? `Welcome, ${displayName}` : "Welcome back",
           title: "What to cook today",
           searchLabel: "Search recipes",
           search: "Search recipes, tags, or ingredients",
@@ -242,6 +246,7 @@ export function HomePage() {
       <header className={styles.intro}>
         <div>
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
+          <p className={styles.mobileGreeting}>{copy.greeting}</p>
           <h1 className={styles.title}>{copy.title}</h1>
         </div>
         <div className={styles.searchColumn}>

@@ -1,0 +1,98 @@
+.tabBar {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .tabBar {
+    position: fixed;
+    right: 14px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 14px;
+    z-index: 90;
+    min-height: 64px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    padding: 7px 8px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow:
+      0 18px 44px rgba(0, 0, 0, 0.16),
+      0 2px 8px rgba(0, 0, 0, 0.06);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+  }
+
+  .tab {
+    min-width: 0;
+    min-height: 48px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    border-radius: 20px;
+    color: #8e8e93;
+    text-decoration: none;
+    transition:
+      color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .icon {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+  }
+
+  .icon svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.8;
+  }
+
+  .label {
+    overflow: hidden;
+    font-size: 10px;
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .active {
+    color: #111111;
+  }
+
+  .featured {
+    transform: translateY(-12px);
+    color: #8e8e93;
+  }
+
+  .featured .icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 50%;
+    background: #111111;
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+  }
+
+  .featured .icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .featured.active {
+    color: #111111;
+  }
+
+  .featured.active .icon {
+    background: #111111;
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+}
