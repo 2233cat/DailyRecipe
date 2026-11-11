@@ -275,6 +275,36 @@
   text-align: center;
 }
 
+.app {
+  width: min(100%, 480px);
+  margin: 0 auto;
+  background: var(--cook-color-page);
+  box-shadow: 0 0 70px rgba(0, 0, 0, 0.08);
+}
+
+.app::before {
+  display: none;
+}
+
+.main {
+  padding: 18px 16px calc(102px + env(safe-area-inset-bottom));
+}
+
+.backBar {
+  width: 100%;
+  margin: 0 0 14px;
+}
+
+.backLink {
+  border-color: transparent;
+  background: var(--cook-color-card);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.mobileTabRootBackBar {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .app::before {
     display: none;

@@ -1,5 +1,5 @@
 import type { RecipeCatalogItem } from "@cookcook/domain";
-import { ChevronLeft, ChevronRight, ExternalLink, Heart, Pin, RotateCw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, Pin, RotateCw } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -20,7 +20,6 @@ export interface RecipeDeckProps {
   initialIndex?: number;
   drawRecipeId?: string;
   drawNonce?: number;
-  openLabel?: string;
   favoriteIds?: readonly string[];
   pinnedIds?: readonly string[];
   onFavoriteChange?: (item: RecipeCatalogItem, favorite: boolean) => void;
@@ -57,7 +56,6 @@ export function RecipeDeck({
   initialIndex = 0,
   drawRecipeId,
   drawNonce,
-  openLabel = "查看详情",
   favoriteIds,
   pinnedIds,
   onPinnedChange,
@@ -276,10 +274,6 @@ export function RecipeDeck({
           <span className={styles.pinCounter}>
             菜单 {pinnedCount} / {MAX_PINNED_RECIPES}
           </span>
-          <button className={styles.openButton} type="button" onClick={() => onOpen?.(currentItem)}>
-            {openLabel}
-            <ExternalLink aria-hidden="true" />
-          </button>
         </div>
       </div>
     </section>

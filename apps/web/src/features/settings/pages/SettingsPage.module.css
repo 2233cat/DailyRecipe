@@ -13,7 +13,7 @@
 
 .page h1 {
   margin: 0 0 26px;
-  color: var(--cook-color-gold);
+  color: #111111;
   font-family: var(--cook-font-title);
   font-size: clamp(34px, 5vw, 54px);
   font-weight: 300;
@@ -23,16 +23,17 @@
   display: grid;
   gap: 16px;
   padding: 24px;
-  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 24%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--cook-color-card) 84%, transparent);
+  border: 1px solid rgba(60, 60, 67, 0.1);
+  border-radius: 20px;
+  background: var(--cook-color-card);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
 }
 
 .panelHead {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--cook-color-gold);
+  color: #111111;
 }
 
 .panelHead svg {
@@ -59,9 +60,9 @@
   box-sizing: border-box;
   padding: 0 10px;
   border: 1px solid var(--cook-color-line);
-  border-radius: var(--cook-radius-control);
-  background: rgb(0 0 0 / 32%);
-  color: var(--cook-color-text);
+  border-radius: 12px;
+  background: #f2f2f7;
+  color: #1d1d1f;
 }
 
 .nativePush {
@@ -71,10 +72,10 @@
   gap: 8px;
   justify-self: start;
   padding: 0 14px;
-  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 44%, transparent);
+  border: 1px solid rgba(60, 60, 67, 0.12);
   border-radius: var(--cook-radius-control);
-  background: transparent;
-  color: var(--cook-color-gold);
+  background: #f2f2f7;
+  color: #111111;
   cursor: pointer;
 }
 
@@ -108,10 +109,10 @@
   gap: 8px;
   justify-self: start;
   padding: 0 16px;
-  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 48%, transparent);
+  border: 1px solid #111111;
   border-radius: var(--cook-radius-control);
-  background: color-mix(in srgb, var(--cook-color-gold) 12%, transparent);
-  color: var(--cook-color-gold);
+  background: #111111;
+  color: #ffffff;
   cursor: pointer;
 }
 
@@ -121,9 +122,62 @@
 }
 
 .state {
-  margin: 100px auto;
+  margin: 24px 4px;
   color: var(--cook-color-text-muted);
-  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.accountPanel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+  padding: 18px;
+  border: 1px solid rgba(60, 60, 67, 0.1);
+  border-radius: 20px;
+  background: var(--cook-color-card);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+}
+
+.accountLabel {
+  margin: 0 0 5px;
+  color: var(--cook-color-text-muted);
+  font-size: 10px;
+}
+
+.accountPanel h2 {
+  margin: 0;
+  color: #1d1d1f;
+  font-family: var(--cook-font-title);
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.accountPanel button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--cook-radius-control);
+  background: #111111;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.accountPanel button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.accountHint {
+  color: var(--cook-color-text-muted);
+  font-size: 11px;
 }
 
 .dangerZone {
@@ -170,6 +224,11 @@
 }
 
 @media (max-width: 560px) {
+  .accountPanel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .dangerZone {
     align-items: flex-start;
     flex-direction: column;

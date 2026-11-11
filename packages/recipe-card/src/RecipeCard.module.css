@@ -517,3 +517,64 @@
     color: #1d1d1f;
   }
 }
+
+.card {
+  --rc-gold-deep: #111111;
+  --rc-gold-dark: #333333;
+  --rc-radius: 24px;
+}
+
+.backing {
+  border-color: rgba(60, 60, 67, 0.12);
+  background: #ffffff;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+}
+
+.face {
+  border-color: rgba(60, 60, 67, 0.12);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+}
+
+.face::before,
+.face::after {
+  display: none;
+}
+
+.goldInk {
+  color: #111111;
+  background: none;
+  filter: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.brand,
+.number,
+.frontFooter,
+.backNumber,
+.backFooter,
+.measure {
+  color: #8e8e93;
+}
+
+.scriptTitle,
+.dishSubtitle,
+.tags,
+.frontNote,
+.backEnTitle,
+.sectionHeading,
+.labelCn,
+.amount,
+.stepNumber {
+  color: #6e6e73;
+}
+
+.dishTitle,
+.backTitle,
+.ingredients li,
+.steps li,
+.frontContent,
+.backContent {
+  color: #1d1d1f;
+}

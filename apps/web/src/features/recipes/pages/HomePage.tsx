@@ -336,7 +336,6 @@ export function HomePage() {
             items={filteredItems}
             drawRecipeId={recommendedRecipeId ?? undefined}
             drawNonce={recommendationNonce || undefined}
-            openLabel={locale === "en" ? "details" : "查看详情"}
             pinnedIds={pinnedRecipeIds}
             onPinnedChange={({ id }) => togglePinnedRecipe(id)}
             favoriteIds={user ? (favoritesQuery.data ?? []) : undefined}

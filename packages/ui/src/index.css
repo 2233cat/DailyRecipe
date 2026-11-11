@@ -8,7 +8,7 @@ body,
 
 body {
   margin: 0;
-  background: var(--cook-color-page);
+  background: #e5e5ea;
   color: var(--cook-color-gold);
   font-family: var(--cook-font-cn);
   text-rendering: optimizeLegibility;

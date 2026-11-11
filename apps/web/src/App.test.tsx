@@ -75,17 +75,6 @@ describe("App", () => {
     expect(screen.queryByRole("button", { name: "查看 香草柠檬鸡胸" })).not.toBeInTheDocument();
   });
 
-  it("switches between Chinese and English recipe content", async () => {
-    renderApp();
-
-    expect(await screen.findByRole("button", { name: "查看 香煎牛肝" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "切换到英文" }));
-    expect(
-      await screen.findByRole("button", { name: "查看 Pan-Seared Liver with Figs & Blackberries" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "What to cook today" })).toBeInTheDocument();
-  });
-
   it("draws a random recipe from the recommendation menu", async () => {
     const random = vi.spyOn(Math, "random").mockReturnValue(0);
     renderApp();
@@ -104,7 +93,8 @@ describe("App", () => {
   it("keeps the local card experience available when Supabase is not configured", async () => {
     renderApp();
 
-    expect(await screen.findByText("Private Kitchen")).toBeInTheDocument();
+    expect(await screen.findByRole("searchbox", { name: "搜索食谱" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "切换到英文" })).not.toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "查看 香煎牛肝" })).toBeInTheDocument();
   });
 

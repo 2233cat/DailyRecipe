@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, Save, Trash2 } from "lucide-react";
+import { BellRing, LogIn, LogOut, Save, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../../../auth/auth-context";
 import { deleteCurrentAccount } from "../../../auth/account-repository";
@@ -25,8 +25,8 @@ const defaultPreference = (): PreferenceForm => ({
   timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
 });
 
-export function SettingsPage() {
-  const { configured, user } = useAuth();
+export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
+  const { configured, signOut, user } = useAuth();
   const locale = useCatalogStore((state) => state.locale);
   const queryClient = useQueryClient();
   const [form, setForm] = useState<PreferenceForm>(defaultPreference);
@@ -74,7 +74,13 @@ export function SettingsPage() {
   const copy =
     locale === "en"
       ? {
-          title: "Settings",
+          title: "Me",
+          account: "Account",
+          login: "Sign in or create account",
+          loggedOut: "Not signed in",
+          loginHint: "Sign in to sync recipes, pantry and reminders.",
+          logout: "Sign out",
+          notConfigured: "Account services are not configured.",
           reminders: "Pantry reminders",
           enabled: "Enable reminders",
           daysBefore: "Days before expiry",
@@ -86,10 +92,15 @@ export function SettingsPage() {
           pushDenied: "Notification permission was not granted",
           deleteAccount: "Delete account",
           deleteHint: "This permanently deletes the account and personal data.",
-          login: "Sign in to configure reminders.",
         }
       : {
-          title: "设置",
+          title: "我的",
+          account: "账户",
+          login: "登录 / 注册",
+          loggedOut: "未登录",
+          loginHint: "登录后可同步菜谱、冰箱和提醒设置。",
+          logout: "退出登录",
+          notConfigured: "当前未配置账户服务。",
           reminders: "冰箱提醒",
           enabled: "启用提醒",
           daysBefore: "提前天数",
@@ -101,19 +112,51 @@ export function SettingsPage() {
           pushDenied: "未获得通知权限",
           deleteAccount: "删除账号",
           deleteHint: "此操作会永久删除账号和个人数据。",
-          login: "登录后配置提醒。",
         };
 
+  const accountPanel = (
+    <section className={styles.accountPanel}>
+      <div>
+        <p className={styles.accountLabel}>{copy.account}</p>
+        <h2>{user?.email ?? copy.loggedOut}</h2>
+      </div>
+      {!configured ? (
+        <span className={styles.accountHint}>{copy.notConfigured}</span>
+      ) : user ? (
+        <button type="button" onClick={() => void signOut()}>
+          <LogOut aria-hidden="true" />
+          {copy.logout}
+        </button>
+      ) : (
+        <button type="button" onClick={onOpenAuth}>
+          <LogIn aria-hidden="true" />
+          {copy.login}
+        </button>
+      )}
+    </section>
+  );
+
   if (!configured || !user) {
-    return <p className={styles.state}>{copy.login}</p>;
+    return (
+      <div className={styles.page}>
+        <header>
+          <p className={styles.eyebrow}>CookCook · Profile</p>
+          <h1>{copy.title}</h1>
+        </header>
+        {accountPanel}
+        <p className={styles.state}>{copy.loginHint}</p>
+      </div>
+    );
   }
 
   return (
     <div className={styles.page}>
       <header>
-        <p className={styles.eyebrow}>CookCook · Settings</p>
+        <p className={styles.eyebrow}>CookCook · Profile</p>
         <h1>{copy.title}</h1>
       </header>
+
+      {accountPanel}
 
       <form className={styles.panel} onSubmit={submit}>
         <div className={styles.panelHead}>
