@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readSupabaseConfig } from "./supabase";
+import { buildRecipeImageProxyUrl, readSupabaseConfig } from "./supabase";
 
 describe("readSupabaseConfig", () => {
   it("returns null when either public setting is missing", () => {
@@ -17,5 +17,16 @@ describe("readSupabaseConfig", () => {
       url: "http://127.0.0.1:54321",
       anonKey: "local-anon-key",
     });
+  });
+
+  it("builds an encoded recipe image proxy URL", () => {
+    expect(
+      buildRecipeImageProxyUrl(
+        "https://cp1.douguo.net/upload/caiku/example.jpg",
+        "http://127.0.0.1:54321/",
+      ),
+    ).toBe(
+      "http://127.0.0.1:54321/functions/v1/recipe-image?source=https%3A%2F%2Fcp1.douguo.net%2Fupload%2Fcaiku%2Fexample.jpg",
+    );
   });
 });

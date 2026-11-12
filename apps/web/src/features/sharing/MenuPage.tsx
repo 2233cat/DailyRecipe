@@ -1,29 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { Pin } from "lucide-react";
-import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../../auth/auth-context";
-import { listRecipes } from "../recipes/api/recipe-repository";
+import { listRecipesByIds } from "../recipes/api/recipe-repository";
 import { useCatalogStore } from "../recipes/model/catalog-store";
 import { PinnedTray } from "./PinnedTray";
 import styles from "./MenuPage.module.css";
 
 export function MenuPage() {
-  const { user } = useAuth();
   const locale = useCatalogStore((state) => state.locale);
   const pinnedRecipeIds = useCatalogStore((state) => state.pinnedRecipeIds);
   const recipesQuery = useQuery({
-    queryKey: ["recipes", locale, user?.id ?? "guest"],
-    queryFn: () => listRecipes(locale),
-    staleTime: Number.POSITIVE_INFINITY,
+    queryKey: ["pinned-recipes", locale, pinnedRecipeIds],
+    queryFn: () => listRecipesByIds(pinnedRecipeIds, locale),
+    enabled: pinnedRecipeIds.length > 0,
+    staleTime: 60_000,
   });
-  const pinnedItems = useMemo(
-    () =>
-      pinnedRecipeIds
-        .map((recipeId) => (recipesQuery.data ?? []).find((item) => item.id === recipeId))
-        .filter((item): item is NonNullable<typeof item> => Boolean(item)),
-    [pinnedRecipeIds, recipesQuery.data],
-  );
+  const pinnedItems = recipesQuery.data ?? [];
 
   return (
     <div className={styles.page}>

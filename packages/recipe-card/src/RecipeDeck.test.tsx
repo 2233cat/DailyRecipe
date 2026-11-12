@@ -70,4 +70,24 @@ describe("RecipeDeck", () => {
     fireEvent.click(screen.getByRole("button", { name: "下一张" }));
     expect(screen.getByRole("button", { name: "加入菜单" })).toBeDisabled();
   });
+
+  it("notifies when the active card is near the end of the loaded window", () => {
+    const onActiveItemChange = vi.fn();
+    const onNearEnd = vi.fn();
+    render(
+      <RecipeDeck
+        items={sampleRecipeCatalog.slice(0, 5)}
+        onActiveItemChange={onActiveItemChange}
+        onNearEnd={onNearEnd}
+      />,
+    );
+
+    expect(onActiveItemChange).toHaveBeenCalledWith(sampleRecipeCatalog[0], 0);
+    expect(onNearEnd).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "下一张" }));
+
+    expect(onActiveItemChange).toHaveBeenLastCalledWith(sampleRecipeCatalog[1], 1);
+    expect(onNearEnd).toHaveBeenCalled();
+  });
 });

@@ -1,15 +1,27 @@
 import { RecipeDeck } from "@cookcook/recipe-card";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query";
 import { Search } from "lucide-react";
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/auth-context";
 import { trackEvent } from "../../../lib/monitoring";
+import { useDebouncedValue } from "../../../lib/use-debounced-value";
 import { listPantryIngredients } from "../../pantry/api/pantry-repository";
 import { PinnedTray } from "../../sharing/PinnedTray";
 import { RecommendationMenu } from "../../recommendations/RecommendationMenu";
 import { recommendFromPantry, recommendRandom } from "../../recommendations/model/recommendation";
-import { listFavoriteRecipeIds, listRecipes, setRecipeFavorite } from "../api/recipe-repository";
+import {
+  listFavoriteRecipeIds,
+  listRecipesByIds,
+  queryRecipeCatalog,
+  setRecipeFavorite,
+  type RecipeCatalogPage,
+} from "../api/recipe-repository";
 import { useCatalogStore, type DifficultyFilter } from "../model/catalog-store";
 import styles from "./HomePage.module.css";
 
@@ -33,18 +45,10 @@ const dishTypeLabels: Record<(typeof DISH_TYPE_OPTIONS)[number], string> = {
   饮品: "Drink",
 };
 
-function normalizeSearchText(value: string) {
-  return value.normalize("NFKC").toLocaleLowerCase();
-}
-
-function matchesQuery(searchText: string, query: string) {
-  return !query || normalizeSearchText(searchText).includes(normalizeSearchText(query));
-}
-
 export function HomePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { configured, loading: authLoading, user } = useAuth();
+  const { configured, user } = useAuth();
   const query = useCatalogStore((state) => state.query);
   const cuisine = useCatalogStore((state) => state.cuisine);
   const dishType = useCatalogStore((state) => state.dishType);
@@ -63,11 +67,13 @@ export function HomePage() {
   const setRecommendedRecipe = useCatalogStore((state) => state.setRecommendedRecipe);
   const togglePinnedRecipe = useCatalogStore((state) => state.togglePinnedRecipe);
   const [recommendationNotice, setRecommendationNotice] = useState<string | null>(null);
+  const [activeRecipeId, setActiveRecipeId] = useState<string | null>(null);
   const handledRecommendationNonce = useRef(0);
-  const deferredQuery = useDeferredValue(query.trim());
+  const debouncedQuery = useDebouncedValue(query.trim(), 250);
   const recipeQueryKey = useMemo(
-    () => ["recipes", locale, user?.id ?? "guest"] as const,
-    [locale, user?.id],
+    () =>
+      ["recipe-catalog", locale, debouncedQuery, cuisine, dishType, difficulty, maxTime] as const,
+    [cuisine, debouncedQuery, difficulty, dishType, locale, maxTime],
   );
   const favoriteQueryKey = useMemo(
     () => ["recipe-favorites", user?.id ?? "guest"] as const,
@@ -77,12 +83,30 @@ export function HomePage() {
     () => ["pantry-ingredients", user?.id ?? "guest"] as const,
     [user?.id],
   );
-  const recipesQuery = useQuery({
+  const recipesQuery = useInfiniteQuery({
     queryKey: recipeQueryKey,
-    queryFn: () => listRecipes(locale),
-    enabled: !authLoading,
-    staleTime: Number.POSITIVE_INFINITY,
+    queryFn: ({ pageParam }) =>
+      queryRecipeCatalog(
+        {
+          search: debouncedQuery,
+          cuisine: cuisine === "all" ? "" : cuisine,
+          dishType: dishType === "all" ? "" : dishType,
+          difficulty: difficulty === "all" ? undefined : difficulty,
+          maxTime,
+          cursor: pageParam,
+          limit: 20,
+        },
+        locale,
+      ),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextCursor : undefined),
+    staleTime: 60_000,
   });
+  const {
+    fetchNextPage: fetchNextCatalogPage,
+    hasNextPage: hasNextCatalogPage,
+    isFetchingNextPage: isFetchingNextCatalogPage,
+  } = recipesQuery;
   const favoritesQuery = useQuery({
     queryKey: favoriteQueryKey,
     queryFn: listFavoriteRecipeIds,
@@ -92,6 +116,12 @@ export function HomePage() {
     queryKey: pantryQueryKey,
     queryFn: listPantryIngredients,
     enabled: configured && Boolean(user) && recommendationMode === "pantry",
+  });
+  const pinnedQuery = useQuery({
+    queryKey: ["pinned-recipes", locale, pinnedRecipeIds],
+    queryFn: () => listRecipesByIds(pinnedRecipeIds, locale),
+    enabled: pinnedRecipeIds.length > 0,
+    staleTime: 60_000,
   });
   const displayName =
     typeof user?.user_metadata?.display_name === "string" ? user.user_metadata.display_name : null;
@@ -129,39 +159,11 @@ export function HomePage() {
           all: "All",
         };
 
-  const items = useMemo(() => recipesQuery.data ?? [], [recipesQuery.data]);
-  const pinnedItems = useMemo(
-    () =>
-      pinnedRecipeIds
-        .map((recipeId) => items.find((item) => item.id === recipeId))
-        .filter((item): item is NonNullable<typeof item> => Boolean(item)),
-    [items, pinnedRecipeIds],
+  const items = useMemo(
+    () => recipesQuery.data?.pages.flatMap((page) => page.items) ?? [],
+    [recipesQuery.data?.pages],
   );
-  const filteredItems = useMemo(
-    () =>
-      items.filter((item) => {
-        const cuisineMatches = cuisine === "all" || item.cuisine === cuisine;
-        const dishTypeMatches = dishType === "all" || item.dishType === dishType;
-        const difficultyMatches = difficulty === "all" || item.difficulty === difficulty;
-        const timeMatches =
-          maxTime === null || (item.timeMinutes ?? Number.POSITIVE_INFINITY) <= maxTime;
-        const searchMatches = matchesQuery(
-          [
-            item.card.title,
-            item.card.englishTitle,
-            item.card.subtitle,
-            item.description,
-            ...item.card.tags,
-            ...item.card.ingredients.map((ingredient) => ingredient.name),
-          ].join(" "),
-          deferredQuery,
-        );
-        return (
-          cuisineMatches && dishTypeMatches && difficultyMatches && timeMatches && searchMatches
-        );
-      }),
-    [cuisine, deferredQuery, difficulty, dishType, items, maxTime],
-  );
+  const pinnedItems = useMemo(() => pinnedQuery.data ?? [], [pinnedQuery.data]);
 
   useEffect(() => {
     if (
@@ -184,12 +186,8 @@ export function HomePage() {
     if (!result) return;
 
     handledRecommendationNonce.current = recommendationNonce;
-    setQuery("");
-    setCuisine("all");
-    setDishType("all");
-    setDifficulty("all");
-    setMaxTime(null);
     setRecommendedRecipe(result.item.id, recommendationNonce);
+    setActiveRecipeId(result.item.id);
     trackEvent("recipe_recommended", {
       mode: recommendationMode,
       matchedIngredients: result.matchedIngredientIds.length,
@@ -214,13 +212,29 @@ export function HomePage() {
     recommendationMode,
     recommendationNonce,
     recommendedRecipeId,
-    setCuisine,
-    setDifficulty,
-    setDishType,
-    setMaxTime,
-    setQuery,
     setRecommendedRecipe,
     user,
+  ]);
+
+  const prefetchNextCatalogPage = useCallback(async () => {
+    if (!hasNextCatalogPage || isFetchingNextCatalogPage) return;
+
+    await fetchNextCatalogPage();
+    const data =
+      queryClient.getQueryData<InfiniteData<RecipeCatalogPage, string | null>>(recipeQueryKey);
+    if (!data || data.pages.length <= 3) return;
+
+    queryClient.setQueryData<InfiniteData<RecipeCatalogPage, string | null>>(recipeQueryKey, {
+      ...data,
+      pages: data.pages.slice(-3),
+      pageParams: data.pageParams.slice(-3),
+    });
+  }, [
+    fetchNextCatalogPage,
+    hasNextCatalogPage,
+    isFetchingNextCatalogPage,
+    queryClient,
+    recipeQueryKey,
   ]);
 
   const handleFavoriteChange = useCallback(
@@ -240,6 +254,18 @@ export function HomePage() {
     },
     [favoriteQueryKey, queryClient, user],
   );
+
+  const handleActiveItemChange = useCallback((item: (typeof items)[number]) => {
+    setActiveRecipeId(item.id);
+  }, []);
+
+  const handleNearEnd = useCallback(() => {
+    void prefetchNextCatalogPage();
+  }, [prefetchNextCatalogPage]);
+
+  useEffect(() => {
+    setActiveRecipeId(null);
+  }, [cuisine, debouncedQuery, difficulty, dishType, maxTime]);
 
   return (
     <div className={styles.page}>
@@ -326,17 +352,24 @@ export function HomePage() {
         </p>
       ) : null}
 
-      <div className={styles.deckSlot} aria-busy={recipesQuery.isLoading}>
+      <div
+        className={styles.deckSlot}
+        aria-busy={recipesQuery.isLoading || recipesQuery.isFetchingNextPage}
+      >
         {recipesQuery.isLoading ? (
           <p className={styles.loading} role="status">
             {copy.loading}
           </p>
         ) : (
           <RecipeDeck
-            items={filteredItems}
+            key={recipeQueryKey.join("|")}
+            items={items}
+            activeItemId={activeRecipeId ?? undefined}
             drawRecipeId={recommendedRecipeId ?? undefined}
             drawNonce={recommendationNonce || undefined}
             pinnedIds={pinnedRecipeIds}
+            onActiveItemChange={handleActiveItemChange}
+            onNearEnd={handleNearEnd}
             onPinnedChange={({ id }) => togglePinnedRecipe(id)}
             favoriteIds={user ? (favoritesQuery.data ?? []) : undefined}
             onFavoriteChange={({ id }, favorite) => handleFavoriteChange(id, favorite)}

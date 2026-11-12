@@ -142,3 +142,60 @@
   border-color: rgba(60, 60, 67, 0.08);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
 }
+
+.listViewport {
+  min-height: 240px;
+}
+
+.virtualList {
+  position: relative;
+  width: 100%;
+}
+
+.virtualItem {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 96px;
+  will-change: transform;
+}
+
+.virtualItem .card {
+  height: 96px;
+  min-height: 0;
+}
+
+.content strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.state {
+  margin: 48px 0;
+  color: var(--cook-color-text-muted);
+  text-align: center;
+}
+
+.loadingMore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  color: var(--cook-color-text-muted);
+  font-size: 12px;
+}
+
+.loadingMore svg {
+  width: 16px;
+  height: 16px;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

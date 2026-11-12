@@ -1,41 +1,94 @@
-import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Search } from "lucide-react";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { ArrowUpRight, LoaderCircle, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { listRecipes } from "../api/recipe-repository";
+import { useDebouncedValue } from "../../../lib/use-debounced-value";
+import { queryRecipeCatalog } from "../api/recipe-repository";
 import { useCatalogStore } from "../model/catalog-store";
 import styles from "./RecipesPage.module.css";
 
-function normalize(value: string) {
-  return value.normalize("NFKC").toLocaleLowerCase();
+const PAGE_SIZE = 24;
+const ROW_HEIGHT = 108;
+const OVERSCAN_ROWS = 5;
+
+function useVisibleRowRange(count: number) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [range, setRange] = useState({ start: 0, end: Math.min(count, 12) });
+
+  useEffect(() => {
+    const updateRange = () => {
+      const container = containerRef.current;
+      if (!container) return;
+
+      const rect = container.getBoundingClientRect();
+      const visibleTop = Math.max(0, -rect.top);
+      const visibleHeight = Math.max(0, window.innerHeight - Math.max(0, rect.top));
+      const start = Math.min(
+        count,
+        Math.max(0, Math.floor(visibleTop / ROW_HEIGHT) - OVERSCAN_ROWS),
+      );
+      const end = Math.min(
+        count,
+        Math.ceil((visibleTop + visibleHeight) / ROW_HEIGHT) + OVERSCAN_ROWS,
+      );
+      setRange((current) =>
+        current.start === start && current.end === end ? current : { start, end },
+      );
+    };
+
+    updateRange();
+    window.addEventListener("scroll", updateRange, { passive: true });
+    window.addEventListener("resize", updateRange);
+    return () => {
+      window.removeEventListener("scroll", updateRange);
+      window.removeEventListener("resize", updateRange);
+    };
+  }, [count]);
+
+  return { containerRef, range };
 }
 
 export function RecipesPage() {
   const navigate = useNavigate();
   const locale = useCatalogStore((state) => state.locale);
   const [query, setQuery] = useState("");
-  const deferredQuery = useDeferredValue(query.trim());
-  const recipesQuery = useQuery({
-    queryKey: ["recipe-catalog", locale],
-    queryFn: () => listRecipes(locale),
-    staleTime: Number.POSITIVE_INFINITY,
+  const debouncedQuery = useDebouncedValue(query.trim(), 250);
+  const recipesQuery = useInfiniteQuery({
+    queryKey: ["recipe-catalog-list", locale, debouncedQuery],
+    queryFn: ({ pageParam }) =>
+      queryRecipeCatalog(
+        {
+          search: debouncedQuery,
+          cursor: pageParam,
+          limit: PAGE_SIZE,
+        },
+        locale,
+      ),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextCursor : undefined),
+    staleTime: 60_000,
   });
-  const items = useMemo(() => {
-    const recipes = recipesQuery.data ?? [];
-    if (!deferredQuery) return recipes;
-    const search = normalize(deferredQuery);
-    return recipes.filter((item) =>
-      normalize(
-        [
-          item.card.title,
-          item.card.englishTitle,
-          item.card.subtitle,
-          item.description,
-          ...item.card.tags,
-        ].join(" "),
-      ).includes(search),
-    );
-  }, [deferredQuery, recipesQuery.data]);
+  const { fetchNextPage, hasNextPage, isFetchingNextPage } = recipesQuery;
+  const items = useMemo(
+    () => recipesQuery.data?.pages.flatMap((page) => page.items) ?? [],
+    [recipesQuery.data?.pages],
+  );
+  const { containerRef, range } = useVisibleRowRange(items.length);
+  const visibleItems = items.slice(range.start, range.end);
+
+  useEffect(() => {
+    if (!hasNextPage || isFetchingNextPage) return;
+
+    const loadNearBottom = () => {
+      const remaining =
+        document.documentElement.scrollHeight - (window.innerHeight + window.scrollY);
+      if (remaining < 480) void fetchNextPage();
+    };
+
+    window.addEventListener("scroll", loadNearBottom, { passive: true });
+    loadNearBottom();
+    return () => window.removeEventListener("scroll", loadNearBottom);
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   return (
     <div className={styles.page}>
@@ -50,30 +103,68 @@ export function RecipesPage() {
         <input
           type="search"
           value={query}
-          placeholder={locale === "en" ? "Search recipes or tags" : "搜索菜名或标签"}
+          placeholder={
+            locale === "en" ? "Search names, tags, or ingredients" : "搜索菜名、标签或食材"
+          }
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
 
-      <section className={styles.list} aria-busy={recipesQuery.isLoading}>
-        {items.map((item) => (
-          <button
-            className={styles.card}
-            key={item.id}
-            type="button"
-            onClick={() => navigate(`/recipes/${item.id}`)}
+      <section
+        className={styles.listViewport}
+        aria-busy={recipesQuery.isLoading || recipesQuery.isFetchingNextPage}
+      >
+        {recipesQuery.isLoading ? (
+          <p className={styles.state} role="status">
+            正在加载菜谱...
+          </p>
+        ) : items.length === 0 ? (
+          <p className={styles.state}>没有找到符合条件的菜谱。</p>
+        ) : (
+          <div
+            className={styles.virtualList}
+            ref={containerRef}
+            style={{ height: items.length * ROW_HEIGHT }}
+            role="list"
+            aria-label="菜谱列表"
           >
-            <span className={styles.number}>{item.card.number}</span>
-            <span className={styles.content}>
-              <strong>{item.card.title}</strong>
-              <small>{item.card.subtitle}</small>
-              <span className={styles.meta}>
-                {item.card.tags.slice(0, 2).join(" · ")} · {item.card.time}
-              </span>
-            </span>
-            <ArrowUpRight aria-hidden="true" />
-          </button>
-        ))}
+            {visibleItems.map((item, offset) => {
+              const index = range.start + offset;
+              return (
+                <div
+                  className={styles.virtualItem}
+                  key={item.id}
+                  role="listitem"
+                  data-virtual-index={index}
+                  style={{ transform: `translateY(${index * ROW_HEIGHT}px)` }}
+                >
+                  <button
+                    className={styles.card}
+                    type="button"
+                    onClick={() => navigate(`/recipes/${item.id}`)}
+                  >
+                    <span className={styles.number}>{item.card.number}</span>
+                    <span className={styles.content}>
+                      <strong>{item.card.title}</strong>
+                      <small>{item.card.subtitle}</small>
+                      <span className={styles.meta}>
+                        {item.card.tags.slice(0, 2).join(" · ")} · {item.card.time}
+                      </span>
+                    </span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {recipesQuery.isFetchingNextPage ? (
+          <p className={styles.loadingMore} role="status">
+            <LoaderCircle aria-hidden="true" />
+            正在加载更多...
+          </p>
+        ) : null}
       </section>
     </div>
   );

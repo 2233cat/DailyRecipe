@@ -20,8 +20,11 @@ export interface RecipeDeckProps {
   initialIndex?: number;
   drawRecipeId?: string;
   drawNonce?: number;
+  activeItemId?: string;
   favoriteIds?: readonly string[];
   pinnedIds?: readonly string[];
+  onActiveItemChange?: (item: RecipeCatalogItem, index: number) => void;
+  onNearEnd?: () => void;
   onFavoriteChange?: (item: RecipeCatalogItem, favorite: boolean) => void;
   onPinnedChange?: (item: RecipeCatalogItem, pinned: boolean) => void;
   onOpen?: (item: RecipeCatalogItem) => void;
@@ -56,8 +59,11 @@ export function RecipeDeck({
   initialIndex = 0,
   drawRecipeId,
   drawNonce,
+  activeItemId,
   favoriteIds,
   pinnedIds,
+  onActiveItemChange,
+  onNearEnd,
   onPinnedChange,
   onFavoriteChange,
   onOpen,
@@ -82,16 +88,34 @@ export function RecipeDeck({
     setFlipped(false);
   }, [drawNonce, drawRecipeId, items]);
 
+  useEffect(() => {
+    if (!activeItemId) return;
+    const index = items.findIndex((item) => item.id === activeItemId);
+    if (index < 0) return;
+    setActiveIndex((current) => (current === index ? current : index));
+  }, [activeItemId, items]);
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    const resolvedIndex = Math.min(activeIndex, items.length - 1);
+    const item = items[resolvedIndex];
+    if (!item) return;
+    onActiveItemChange?.(item, resolvedIndex);
+    if (resolvedIndex >= items.length - 4) onNearEnd?.();
+  }, [activeIndex, items, onActiveItemChange, onNearEnd]);
+
   if (items.length === 0) {
     return <p className={styles.empty}>没有符合条件的食谱。</p>;
   }
 
-  const currentItem = items[activeIndex]!;
+  const resolvedActiveIndex = Math.min(activeIndex, items.length - 1);
+  const currentItem = items[resolvedActiveIndex]!;
+
   const fanCount = Math.min(MAX_FAN_CARDS, items.length);
   const fanHalf = Math.floor(fanCount / 2);
   const visibleItems = Array.from({ length: fanCount }, (_, offsetIndex) => {
     const delta = offsetIndex - fanHalf;
-    const index = (activeIndex + delta + items.length) % items.length;
+    const index = (resolvedActiveIndex + delta + items.length) % items.length;
     return { delta, index, item: items[index]! };
   });
   const isFavorite = favoriteIds
@@ -109,7 +133,7 @@ export function RecipeDeck({
   };
 
   const move = (direction: -1 | 1) => {
-    const nextIndexValue = (activeIndex + direction + items.length) % items.length;
+    const nextIndexValue = (resolvedActiveIndex + direction + items.length) % items.length;
     selectIndex(nextIndexValue);
   };
 
@@ -165,7 +189,7 @@ export function RecipeDeck({
   const handleLayerKeyDown = (event: KeyboardEvent<HTMLDivElement>, index: number) => {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
-    if (index === activeIndex) onOpen?.(currentItem);
+    if (index === resolvedActiveIndex) onOpen?.(currentItem);
     else selectIndex(index);
   };
 
@@ -182,7 +206,7 @@ export function RecipeDeck({
           }}
         >
           {visibleItems.map(({ delta, index, item }) => {
-            const isActive = index === activeIndex;
+            const isActive = index === resolvedActiveIndex;
 
             return (
               <div
@@ -269,7 +293,8 @@ export function RecipeDeck({
 
         <div className={styles.summary}>
           <span className={styles.counter}>
-            {String(activeIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+            {String(resolvedActiveIndex + 1).padStart(2, "0")} /{" "}
+            {String(items.length).padStart(2, "0")}
           </span>
           <span className={styles.pinCounter}>
             菜单 {pinnedCount} / {MAX_PINNED_RECIPES}

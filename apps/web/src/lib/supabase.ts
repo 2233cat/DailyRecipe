@@ -25,6 +25,26 @@ export function isSupabaseConfigured(): boolean {
   return getSupabaseConfig() !== null;
 }
 
+export function buildRecipeImageProxyUrl(sourceUrl: string, supabaseUrl: string) {
+  return `${supabaseUrl.replace(/\/$/, "")}/functions/v1/recipe-image?source=${encodeURIComponent(
+    sourceUrl,
+  )}`;
+}
+
+export function getRecipeImageUrl(sourceUrl?: string) {
+  if (!sourceUrl) return undefined;
+
+  try {
+    const host = new URL(sourceUrl).hostname;
+    if (!host.endsWith(".douguo.net")) return sourceUrl;
+  } catch {
+    return sourceUrl;
+  }
+
+  const config = getSupabaseConfig();
+  return config ? buildRecipeImageProxyUrl(sourceUrl, config.url) : sourceUrl;
+}
+
 export async function getSupabaseClient(): Promise<SupabaseClient> {
   const config = getSupabaseConfig();
   if (!config) {

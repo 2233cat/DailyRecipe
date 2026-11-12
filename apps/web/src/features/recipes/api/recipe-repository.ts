@@ -34,6 +34,126 @@ export function localizeSampleCatalog(locale: Locale) {
   }));
 }
 
+export interface RecipeCatalogQuery {
+  search?: string;
+  cuisine?: string;
+  dishType?: string;
+  difficulty?: "easy" | "medium" | "hard";
+  maxTime?: number | null;
+  cursor?: string | null;
+  limit?: number;
+}
+
+export interface RecipeCatalogPage {
+  items: RecipeCatalogItem[];
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
+async function getCatalogClient() {
+  if (!isSupabaseConfigured()) return null;
+  return getSupabaseClient();
+}
+
+function localRecipePage(
+  query: RecipeCatalogQuery = {},
+  locale: Locale = "zh-CN",
+): RecipeCatalogPage {
+  const search = query.search?.trim().toLocaleLowerCase() ?? "";
+  const limit = Math.max(1, Math.min(query.limit ?? 20, 50));
+  const items = localizeSampleCatalog(locale)
+    .filter((item) => {
+      const searchMatches =
+        !search ||
+        [
+          item.card.title,
+          item.card.englishTitle,
+          item.card.subtitle,
+          item.description,
+          ...item.card.tags,
+          ...item.card.ingredients.map((ingredient) => ingredient.name),
+        ]
+          .join(" ")
+          .toLocaleLowerCase()
+          .includes(search);
+      return (
+        searchMatches &&
+        (!query.cuisine || item.cuisine === query.cuisine) &&
+        (!query.dishType || item.dishType === query.dishType) &&
+        (!query.difficulty || item.difficulty === query.difficulty) &&
+        (query.maxTime === null ||
+          query.maxTime === undefined ||
+          (item.timeMinutes ?? Number.POSITIVE_INFINITY) <= query.maxTime)
+      );
+    })
+    .sort((a, b) => a.card.number.localeCompare(b.card.number));
+  const cursorIndex = query.cursor
+    ? items.findIndex((item) => item.card.number === query.cursor)
+    : -1;
+  const start = cursorIndex >= 0 ? cursorIndex + 1 : 0;
+  const page = items.slice(start, start + limit);
+
+  return {
+    items: page,
+    nextCursor: page.at(-1)?.card.number ?? null,
+    hasMore: start + page.length < items.length,
+  };
+}
+
+export async function queryRecipeCatalog(
+  query: RecipeCatalogQuery = {},
+  locale: Locale = "zh-CN",
+): Promise<RecipeCatalogPage> {
+  const client = await getCatalogClient();
+  if (!client) return localRecipePage(query, locale);
+
+  const { data, error } = await client.rpc("search_recipe_catalog", {
+    p_locale: locale,
+    p_search: query.search?.trim() ?? "",
+    p_cuisine: query.cuisine ?? "",
+    p_dish_type: query.dishType ?? "",
+    p_difficulty: query.difficulty ?? "",
+    p_max_time: query.maxTime ?? null,
+    p_cursor: query.cursor ?? null,
+    p_limit: Math.max(1, Math.min(query.limit ?? 20, 50)),
+  });
+
+  if (error) throw error;
+  const page = data as unknown as {
+    items: RecipeCatalogRow[];
+    nextCursor: string | null;
+    hasMore: boolean;
+  };
+  return {
+    items: (page.items ?? []).map((row) => mapRecipeCatalogRow(row, locale)),
+    nextCursor: page.nextCursor ?? null,
+    hasMore: Boolean(page.hasMore),
+  };
+}
+
+export async function listRecipesByIds(
+  recipeIds: readonly string[],
+  locale: Locale = "zh-CN",
+): Promise<RecipeCatalogItem[]> {
+  if (recipeIds.length === 0) return [];
+
+  const client = await getCatalogClient();
+  if (!client) {
+    return localizeSampleCatalog(locale).filter((item) => recipeIds.includes(item.id));
+  }
+
+  const { data, error } = await client
+    .from("recipes")
+    .select(recipeCatalogSelect)
+    .in("id", recipeIds)
+    .eq("status", "published");
+
+  if (error) throw error;
+  return ((data ?? []) as unknown as RecipeCatalogRow[]).map((row) =>
+    mapRecipeCatalogRow(row, locale),
+  );
+}
+
 async function getAuthenticatedClient() {
   if (!isSupabaseConfigured()) return null;
 
@@ -45,24 +165,6 @@ async function getAuthenticatedClient() {
   return session ? client : null;
 }
 
-export async function listRecipes(locale: Locale = "zh-CN"): Promise<RecipeCatalogItem[]> {
-  const client = await getAuthenticatedClient();
-  if (!client) return localizeSampleCatalog(locale);
-
-  const { data, error } = await client
-    .from("recipes")
-    .select(recipeCatalogSelect)
-    .eq("status", "published")
-    .order("number", { ascending: true });
-
-  if (error) throw error;
-
-  const items = ((data ?? []) as unknown as RecipeCatalogRow[]).map((row) =>
-    mapRecipeCatalogRow(row, locale),
-  );
-  return items.length > 0 ? items : localizeSampleCatalog(locale);
-}
-
 export async function getRecipe(
   recipeId: string,
   locale: Locale = "zh-CN",
@@ -71,7 +173,7 @@ export async function getRecipe(
 
   if (!isUuid(recipeId)) return localRecipe;
 
-  const client = await getAuthenticatedClient();
+  const client = await getCatalogClient();
   if (!client) return localRecipe;
 
   const { data, error } = await client

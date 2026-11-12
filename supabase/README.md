@@ -23,3 +23,15 @@ pnpm import:recipes -- --csv "path/to/caipu_1.csv"
 ```
 
 脚本支持 `--limit <数量>` 和 `--batch-size <数量>`。缺少名称、食材或步骤的记录会被跳过并在最终统计中报告。原始 `b95dc-main` 数据的授权状态未经核实，导入记录标记为 `unverified-user-provided-dataset`，生产发布前必须完成来源审查。
+
+## 匿名公开读取与分页
+
+`202611130001_public_recipe_catalog.sql` 为公开菜谱及翻译、食材、步骤增加匿名只读策略，并提供 `search_recipe_catalog` RPC：
+
+- 游标基于唯一菜谱编号，默认每页 `20` 条，最大 `50` 条。
+- 搜索覆盖标题、描述、食材名称和标签。
+- 菜系、菜品类型、难度和最长耗时在数据库端过滤。
+- 函数使用 `SECURITY DEFINER` 和固定 `search_path`，但内部强制限制为公开、已发布且无 owner 的菜谱。
+- 为标题、描述和食材名称添加 `pg_trgm` GIN 索引。
+
+菜谱图片由 `recipe-image` Edge Function 代理。函数只允许 `*.douguo.net`，限制最多三次重定向、`image/*` 内容类型和 `10MB` 最大体积。
