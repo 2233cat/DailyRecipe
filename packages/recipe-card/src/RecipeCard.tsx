@@ -122,6 +122,7 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
                 <span className={styles.rule} />
                 <span className={styles.number}>{recipe.number}</span>
               </header>
+              <div className={styles.frontImageSlot} aria-hidden="true" />
               <div className={styles.frontMain}>
                 <p className={styles.scriptTitle}>{recipe.englishTitle}</p>
                 <h1 className={`${styles.dishTitle} ${styles.goldInk}`}>{recipe.title}</h1>

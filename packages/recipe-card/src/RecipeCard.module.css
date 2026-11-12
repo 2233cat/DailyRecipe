@@ -200,10 +200,16 @@
   text-align: center;
 }
 
+.frontImageSlot {
+  display: none;
+}
+
 .scriptTitle {
   color: var(--cook-color-gold);
-  font-family: var(--cook-font-hand);
+  font-family: var(--cook-font-en-hand);
   font-size: max(13px, 2.6cqw);
+  font-style: italic;
+  letter-spacing: 0.01em;
   line-height: 1.25;
 }
 
@@ -249,7 +255,7 @@
   padding: 0;
   list-style: none;
   color: var(--cook-color-gold);
-  font-family: var(--cook-font-hand);
+  font-family: var(--cook-font-cn);
   font-size: max(10px, 1.8cqw);
   line-height: 1;
 }
@@ -266,7 +272,7 @@
   right: 7.4%;
   bottom: 17%;
   color: var(--cook-color-text-muted);
-  font-family: var(--cook-font-hand);
+  font-family: var(--cook-font-en-hand);
   font-size: max(10px, 1.8cqw);
   transform: rotate(-4deg);
 }
@@ -292,8 +298,10 @@
 .backEnTitle {
   margin-top: 1.27cqw !important;
   color: var(--cook-color-gold);
-  font-family: var(--cook-font-hand);
+  font-family: var(--cook-font-en-hand);
   font-size: max(10px, 1.93cqw);
+  font-style: italic;
+  letter-spacing: 0.01em;
   line-height: 1.2;
 }
 
@@ -328,7 +336,7 @@
 }
 
 .labelCn {
-  font-family: var(--cook-font-hand);
+  font-family: var(--cook-font-cn);
   font-size: max(12px, 1.93cqw);
   text-transform: none;
 }
@@ -348,7 +356,7 @@
   gap: 0.6cqw;
   min-width: 0;
   color: var(--cook-color-text);
-  font-family: var(--cook-font-hand);
+  font-family: var(--cook-font-cn);
   font-size: max(9px, 1.67cqw);
   line-height: 1.25;
 }
@@ -402,6 +410,17 @@
   gap: 1.8cqw;
   color: var(--cook-color-text-muted);
   font-size: max(7px, 1.07cqw);
+}
+
+.brand,
+.number,
+.frontFooter,
+.backFooter,
+.sectionHeading,
+.measure {
+  font-family: var(--cook-font-en-hand);
+  font-style: italic;
+  letter-spacing: 0.01em;
 }
 
 .card[data-interactive="true"] .stage {
@@ -589,6 +608,14 @@
     aspect-ratio: 3 / 4;
   }
 
+  .frontImageSlot {
+    position: absolute;
+    inset: 13% 8% auto;
+    display: block;
+    height: 21%;
+    border-radius: 18px;
+  }
+
   .frontContent {
     padding: 22px 20px 20px;
   }
@@ -611,7 +638,7 @@
   }
 
   .frontMain {
-    inset: 24% 8% auto;
+    inset: 39% 8% auto;
   }
 
   .scriptTitle {
@@ -764,11 +791,16 @@
 
 @container (max-width: 300px) {
   .frontMain {
-    inset: 22% 8% auto;
+    inset: 35% 8% auto;
   }
 
   .dishTitle {
     font-size: max(31px, 10.2cqw);
+  }
+
+  .frontNote {
+    right: 8%;
+    bottom: 10%;
   }
 
   .backTitle {

@@ -18,6 +18,8 @@
   --cook-font-hand:
     -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", "Microsoft YaHei UI",
     sans-serif;
+  --cook-font-en-hand:
+    "Segoe Print", "Bradley Hand", "Snell Roundhand", "Dancing Script", "Comic Sans MS", cursive;
   --cook-font-serif:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei UI",
     sans-serif;
