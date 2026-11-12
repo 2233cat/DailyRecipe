@@ -37,7 +37,7 @@ export const useCatalogStore = create<CatalogState>((set) => ({
   difficulty: "all",
   maxTime: null,
   locale: "zh-CN",
-  recommendationMode: "pantry",
+  recommendationMode: null,
   recommendationNonce: 0,
   recommendedRecipeId: null,
   pinnedRecipeIds: [],

@@ -8,10 +8,6 @@
   --rc-gold-dark: #916219;
 }
 
-.portrait {
-  --rc-aspect: 4 / 5;
-}
-
 .stage {
   position: relative;
   width: 100%;

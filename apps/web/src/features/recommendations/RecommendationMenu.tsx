@@ -9,7 +9,6 @@ export function RecommendationMenu({ className }: { className?: string }) {
   const navigate = useNavigate();
   const { configured, user } = useAuth();
   const requestRecommendation = useCatalogStore((state) => state.requestRecommendation);
-  const recommendationMode = useCatalogStore((state) => state.recommendationMode) ?? "pantry";
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const pantryDisabled = !configured || !user;
@@ -49,28 +48,23 @@ export function RecommendationMenu({ className }: { className?: string }) {
         onClick={() => setOpen((current) => !current)}
       >
         <Sparkles aria-hidden="true" />
-        <span>{recommendationMode === "pantry" ? "冰箱推荐" : "随机推荐"}</span>
+        <span>推荐</span>
         <ChevronDown aria-hidden="true" />
       </button>
 
       {open ? (
         <div className={styles.menu} role="menu" aria-label="推荐方式">
           <button
-            className={`${styles.option} ${recommendationMode === "random" ? styles.selected : ""}`}
+            className={styles.option}
             type="button"
             role="menuitem"
             onClick={() => choose("random")}
           >
             <Dices aria-hidden="true" />
             <span>随机推荐</span>
-            {recommendationMode === "random" ? (
-              <span className={styles.check} aria-hidden="true">
-                ✓
-              </span>
-            ) : null}
           </button>
           <button
-            className={`${styles.option} ${recommendationMode === "pantry" ? styles.selected : ""}`}
+            className={styles.option}
             type="button"
             role="menuitem"
             disabled={pantryDisabled}
@@ -79,11 +73,6 @@ export function RecommendationMenu({ className }: { className?: string }) {
           >
             <Refrigerator aria-hidden="true" />
             <span>根据冰箱存储食材推荐</span>
-            {recommendationMode === "pantry" ? (
-              <span className={styles.check} aria-hidden="true">
-                ✓
-              </span>
-            ) : null}
           </button>
         </div>
       ) : null}
