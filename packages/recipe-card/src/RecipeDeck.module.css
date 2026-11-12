@@ -348,3 +348,12 @@
     transform: translateY(0) scale(1);
   }
 }
+
+.toolbar {
+  justify-content: space-around;
+}
+
+.controls,
+.summary {
+  flex: 0 0 auto;
+}
