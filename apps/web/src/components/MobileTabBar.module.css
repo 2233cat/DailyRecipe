@@ -195,3 +195,7 @@
   outline: 2px solid #111111;
   outline-offset: 2px;
 }
+
+.featured:not(.active) .icon {
+  color: #8e8e93;
+}

@@ -267,6 +267,41 @@
   padding-top: 0;
 }
 
+.searchColumn {
+  width: 70%;
+  align-self: center;
+  margin: 0 auto;
+}
+
+.structuredFilters {
+  width: 70%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 8px;
+  overflow: visible;
+  margin: 16px auto;
+}
+
+.structuredFilters label,
+.filterControl {
+  width: 100%;
+}
+
+.recommendationControl {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.structuredFilters select,
+.recommendationMenu > button {
+  width: 100%;
+}
+
+.structuredFilters select {
+  color: #111111;
+  font-weight: 500;
+}
+
 @media (max-width: 720px) {
   .intro {
     display: flex;
@@ -368,4 +403,56 @@
   .deckSlot {
     padding-top: 0;
   }
+}
+
+.searchColumn {
+  width: 70%;
+  align-self: center;
+  margin: 0 auto;
+}
+
+.structuredFilters {
+  width: 70%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 8px;
+  overflow: visible;
+  margin: 16px auto;
+  padding-bottom: 0;
+}
+
+.structuredFilters label,
+.filterControl {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  flex: initial;
+}
+
+.recommendationControl {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-left: 0;
+}
+
+.structuredFilters select,
+.recommendationMenu > button {
+  width: 100%;
+  color: #111111;
+  font-weight: 500;
+}
+
+.recommendationMenu > button {
+  border: 1px solid rgba(60, 60, 67, 0.12);
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.recommendationMenu > button svg {
+  color: #6e6e73;
+}
+
+.deckSlot {
+  padding-top: 40px;
 }

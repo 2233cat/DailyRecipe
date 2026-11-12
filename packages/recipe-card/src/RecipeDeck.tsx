@@ -206,6 +206,7 @@ export function RecipeDeck({
                     recipe={item.card}
                     interactive={false}
                     flipped={isActive && flipped}
+                    portrait
                   />
                 </div>
               </div>
@@ -269,10 +270,10 @@ export function RecipeDeck({
 
         <div className={styles.summary}>
           <span className={styles.counter}>
-            {String(activeIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+            {String(activeIndex + 1).padStart(2, "0")}/{String(items.length).padStart(2, "0")}
           </span>
           <span className={styles.pinCounter}>
-            菜单 {pinnedCount} / {MAX_PINNED_RECIPES}
+            菜单 {pinnedCount}/{MAX_PINNED_RECIPES}
           </span>
         </div>
       </div>

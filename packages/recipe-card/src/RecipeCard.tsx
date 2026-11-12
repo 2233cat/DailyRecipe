@@ -25,6 +25,7 @@ export interface RecipeCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   interactive?: boolean;
   stack?: boolean;
   seamless?: boolean;
+  portrait?: boolean;
   onFlippedChange?: (flipped: boolean) => void;
 }
 
@@ -41,6 +42,7 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
     interactive = true,
     stack = false,
     seamless = false,
+    portrait = false,
     onFlippedChange,
     className,
     onClick,
@@ -91,6 +93,7 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
     styles.card,
     stack ? styles.stack : "",
     seamless ? styles.seamless : "",
+    portrait ? styles.portrait : "",
     className,
   ]
     .filter(Boolean)

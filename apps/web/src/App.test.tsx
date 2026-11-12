@@ -34,7 +34,7 @@ describe("App", () => {
       difficulty: "all",
       maxTime: null,
       locale: "zh-CN",
-      recommendationMode: null,
+      recommendationMode: "pantry",
       recommendationNonce: 0,
       recommendedRecipeId: null,
       pinnedRecipeIds: [],
@@ -79,7 +79,8 @@ describe("App", () => {
     const random = vi.spyOn(Math, "random").mockReturnValue(0);
     renderApp();
 
-    fireEvent.click(await screen.findByRole("button", { name: "推荐" }));
+    expect(await screen.findByRole("button", { name: "冰箱推荐" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "冰箱推荐" }));
     expect(screen.getByRole("menuitem", { name: "根据冰箱存储食材推荐" })).toBeDisabled();
     fireEvent.click(screen.getByRole("menuitem", { name: "随机推荐" }));
 
