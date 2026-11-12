@@ -234,3 +234,46 @@
     flex-direction: column;
   }
 }
+
+.page {
+  width: 100%;
+  max-width: 448px;
+  margin-inline: auto;
+}
+
+.page h1 {
+  margin-bottom: 20px;
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.panel {
+  padding: 20px;
+  border-color: rgba(60, 60, 67, 0.08);
+}
+
+.panel input[type="number"],
+.panel input[type="time"],
+.nativePush,
+.save {
+  min-height: 44px;
+}
+
+.accountPanel {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-color: rgba(60, 60, 67, 0.08);
+}
+
+.accountPanel button {
+  min-height: 44px;
+}
+
+.dangerZone {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: 16px;
+}

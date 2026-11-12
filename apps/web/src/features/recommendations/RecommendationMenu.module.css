@@ -108,3 +108,44 @@
     right: 0;
   }
 }
+
+.root {
+  width: 100%;
+}
+
+.trigger {
+  width: 100%;
+}
+
+.menu {
+  right: auto;
+  left: 0;
+  width: min(280px, calc(100vw - 48px));
+  min-width: 0;
+  border-color: rgba(60, 60, 67, 0.12);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.16);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+.option {
+  min-height: 46px;
+  border-radius: 12px;
+  color: #1d1d1f;
+  font-size: 13px;
+}
+
+.option + .option {
+  border-top-color: rgba(60, 60, 67, 0.1);
+}
+
+.option svg {
+  color: #111111;
+}
+
+.option:hover,
+.option:focus-visible {
+  background: #f2f2f7;
+}

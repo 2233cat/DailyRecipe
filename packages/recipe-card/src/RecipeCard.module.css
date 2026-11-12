@@ -578,3 +578,204 @@
 .backContent {
   color: #1d1d1f;
 }
+
+/**
+ * Cards rendered inside the mobile app are narrow but need more vertical room
+ * than the landscape share canvas. Container queries keep the exported 720px
+ * seamless cards on their 3:2 layout even when the browser viewport is a phone.
+ */
+@container (max-width: 440px) {
+  .stage {
+    aspect-ratio: 3 / 4;
+  }
+
+  .frontContent {
+    padding: 22px 20px 20px;
+  }
+
+  .frontMeta {
+    gap: 10px;
+  }
+
+  .brand,
+  .frontFooter {
+    font-size: 9px;
+  }
+
+  .number {
+    font-size: 12px;
+  }
+
+  .frontMeta .rule {
+    margin: 0 8px;
+  }
+
+  .frontMain {
+    inset: 24% 8% auto;
+  }
+
+  .scriptTitle {
+    font-size: max(12px, 3.1cqw);
+    line-height: 1.35;
+  }
+
+  .dishTitle {
+    margin-top: 10px;
+    font-size: max(34px, 10.2cqw);
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .dishSubtitle {
+    margin-top: 9px !important;
+    font-size: max(14px, 3.8cqw);
+    line-height: 1.4;
+  }
+
+  .titleRule {
+    width: 64%;
+    margin-top: 16px;
+  }
+
+  .tags {
+    flex-wrap: wrap;
+    gap: 5px 9px;
+    margin-top: 14px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .frontNote {
+    right: 8%;
+    bottom: 13%;
+    font-size: 10px;
+  }
+
+  .frontFooter {
+    inset: auto 8% 5%;
+    gap: 12px;
+  }
+
+  .backContent {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 20px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .backTitle {
+    font-size: max(28px, 8.2cqw);
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .backEnTitle {
+    margin-top: 6px !important;
+    font-size: max(11px, 3.1cqw);
+    line-height: 1.35;
+  }
+
+  .backNumber {
+    padding-top: 2px;
+    font-size: 11px;
+  }
+
+  .backHeadRule {
+    margin: 14px 0 12px;
+  }
+
+  .recipeGrid {
+    flex: 1;
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .sectionHeading {
+    margin-bottom: 7px;
+    padding-bottom: 6px;
+    font-size: 10px;
+  }
+
+  .labelCn {
+    font-size: 14px;
+  }
+
+  .ingredients {
+    gap: 6px 14px;
+  }
+
+  .ingredients li {
+    gap: 5px;
+    font-size: max(11px, 3.15cqw);
+    line-height: 1.42;
+  }
+
+  .amount {
+    font-size: max(10px, 2.8cqw);
+  }
+
+  .steps {
+    gap: 7px;
+  }
+
+  .steps li {
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 5px;
+    font-size: max(11px, 3.2cqw);
+    line-height: 1.55;
+  }
+
+  .stepNumber {
+    padding-top: 2px;
+    font-size: 9px;
+  }
+
+  .backBottom {
+    position: static;
+    margin-top: 16px;
+    padding-top: 2px;
+  }
+
+  .backBottom .rule {
+    margin-bottom: 9px;
+  }
+
+  .backFooter {
+    gap: 12px;
+    font-size: 9px;
+  }
+
+  .backFooter > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .measure {
+    flex: 0 0 auto;
+    gap: 9px;
+    font-size: 8px;
+  }
+}
+
+@container (max-width: 300px) {
+  .frontMain {
+    inset: 22% 8% auto;
+  }
+
+  .dishTitle {
+    font-size: max(31px, 10.2cqw);
+  }
+
+  .backTitle {
+    font-size: max(25px, 8.2cqw);
+  }
+
+  .ingredients {
+    grid-template-columns: 1fr;
+  }
+}

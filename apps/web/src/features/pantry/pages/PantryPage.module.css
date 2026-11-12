@@ -275,3 +275,57 @@
     grid-template-columns: 1fr;
   }
 }
+
+.page {
+  width: 100%;
+  max-width: 448px;
+  margin-inline: auto;
+}
+
+.pageHeader {
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.pageHeader h1 {
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.layout {
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+
+.importLink,
+.primaryButton,
+.secondaryButton {
+  min-height: 44px;
+}
+
+.form,
+.lotCard {
+  border-color: rgba(60, 60, 67, 0.08);
+  border-radius: 20px;
+  background: var(--cook-color-card);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.06);
+}
+
+.form {
+  padding: 20px;
+}
+
+.form input,
+.form select {
+  min-height: 44px;
+}
+
+.lotCard {
+  padding: 18px;
+}
+
+.lotCardFoot button {
+  width: 44px;
+  min-height: 44px;
+}

@@ -162,3 +162,60 @@
     padding-left: 0;
   }
 }
+
+.page {
+  width: 100%;
+  max-width: 448px;
+  margin-inline: auto;
+}
+
+.layout {
+  grid-template-columns: 1fr;
+  align-items: stretch;
+  gap: 24px;
+}
+
+.cardSlot {
+  width: min(100%, 420px);
+  margin-inline: auto;
+}
+
+.info {
+  border-top: 1px solid var(--cook-color-line);
+  border-left: 0;
+  padding: 24px 2px 0;
+}
+
+.info h1 {
+  font-size: 34px;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.subtitle,
+.translationBadge {
+  border-radius: 12px;
+}
+
+.description {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.meta {
+  margin-top: 20px;
+}
+
+.tags {
+  margin-top: 18px;
+}
+
+.flipButton {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+  margin-top: 22px;
+  background: var(--cook-color-card);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+}

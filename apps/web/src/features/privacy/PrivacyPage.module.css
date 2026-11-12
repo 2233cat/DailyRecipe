@@ -39,3 +39,18 @@
   color: var(--cook-color-text-muted);
   line-height: 1.75;
 }
+
+.page {
+  width: 100%;
+  max-width: 448px;
+  margin-inline: auto;
+}
+
+.page h1 {
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.page section {
+  padding: 18px 0;
+}

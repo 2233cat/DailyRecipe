@@ -270,3 +270,10 @@
   background: #111111;
   color: #ffffff;
 }
+
+.tray {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 18px;
+  box-sizing: border-box;
+}

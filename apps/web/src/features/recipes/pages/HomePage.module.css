@@ -431,3 +431,144 @@
 .recommendationMenu > button {
   width: 100%;
 }
+
+.page {
+  width: 100%;
+  max-width: 448px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.intro {
+  align-items: center;
+  gap: 14px;
+}
+
+.intro > div:first-child {
+  width: 100%;
+  text-align: center;
+}
+
+.mobileGreeting {
+  margin-bottom: 5px;
+}
+
+.title {
+  font-size: 34px;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.searchColumn {
+  width: min(100%, 420px);
+  align-self: center;
+  margin-inline: auto;
+}
+
+.search {
+  min-height: 48px;
+}
+
+.structuredFilters {
+  width: 100%;
+  max-width: 448px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+  overflow-x: visible;
+  margin: 16px auto 20px;
+  padding: 0 0 4px;
+}
+
+.structuredFilters label,
+.filterControl {
+  width: 100%;
+  gap: 5px;
+}
+
+.filterLabel {
+  padding-left: 2px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.structuredFilters select,
+.recommendationMenu > button {
+  min-height: 44px;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+
+.structuredFilters select {
+  width: 100%;
+  padding-inline: 8px 18px;
+}
+
+.structuredFilters label:nth-of-type(1),
+.structuredFilters label:nth-of-type(1) select {
+  width: 100%;
+}
+
+.structuredFilters label:nth-of-type(2),
+.structuredFilters label:nth-of-type(2) select {
+  width: 100%;
+}
+
+.structuredFilters label:nth-of-type(3),
+.structuredFilters label:nth-of-type(3) select {
+  width: 100%;
+}
+
+.structuredFilters label:nth-of-type(4),
+.structuredFilters label:nth-of-type(4) select {
+  width: 100%;
+}
+
+.recommendationControl {
+  width: 100%;
+  flex-basis: auto;
+}
+
+.recommendationMenu > button {
+  gap: 3px;
+  padding-inline: 7px;
+  white-space: nowrap;
+}
+
+.recommendationNotice {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.deckSlot {
+  width: 100%;
+}
+
+@container (max-width: 340px) {
+  .structuredFilters {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 2px;
+  }
+
+  .structuredFilters label:nth-of-type(1),
+  .structuredFilters label:nth-of-type(1) select,
+  .structuredFilters label:nth-of-type(3),
+  .structuredFilters label:nth-of-type(3) select {
+    width: 64px;
+  }
+
+  .structuredFilters label:nth-of-type(2),
+  .structuredFilters label:nth-of-type(2) select,
+  .structuredFilters label:nth-of-type(4),
+  .structuredFilters label:nth-of-type(4) select {
+    width: 70px;
+  }
+
+  .recommendationControl {
+    width: 106px;
+    flex: 0 0 106px;
+  }
+}

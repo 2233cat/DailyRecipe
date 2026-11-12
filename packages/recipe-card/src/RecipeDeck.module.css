@@ -357,3 +357,40 @@
 .summary {
   flex: 0 0 auto;
 }
+
+.stage {
+  height: clamp(430px, 128vw, 580px);
+  overflow: visible;
+}
+
+.layer {
+  --fan-x: calc(var(--fan-index) * clamp(12px, 3vw, 22px));
+  top: 50%;
+  width: min(calc(100% - 16px), 420px);
+}
+
+.toolbar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+}
+
+.controls {
+  gap: 0;
+}
+
+.iconButton {
+  width: 44px;
+  min-height: 44px;
+}
+
+.summary {
+  gap: 8px;
+}
+
+.counter,
+.pinCounter {
+  font-size: 11px;
+}
