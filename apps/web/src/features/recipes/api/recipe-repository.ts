@@ -9,6 +9,7 @@ const recipeCatalogSelect = `
   time_minutes,
   servings,
   collection,
+  image_url,
   cuisine,
   dish_type,
   difficulty,

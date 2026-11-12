@@ -12,3 +12,14 @@ pnpm dlx supabase db reset
 ```text
 <user-id>/<session-id>/overall.jpg
 ```
+
+## 批量菜谱导入
+
+使用项目根目录导入器读取 `caipu_1.csv`。导入器使用稳定 UUID 和批量 upsert，可重复执行而不会重复创建记录；每次替换对应菜谱的食材与步骤。
+
+```bash
+pnpm import:recipes -- --csv "path/to/caipu_1.csv" --dry-run
+pnpm import:recipes -- --csv "path/to/caipu_1.csv"
+```
+
+脚本支持 `--limit <数量>` 和 `--batch-size <数量>`。缺少名称、食材或步骤的记录会被跳过并在最终统计中报告。原始 `b95dc-main` 数据的授权状态未经核实，导入记录标记为 `unverified-user-provided-dataset`，生产发布前必须完成来源审查。

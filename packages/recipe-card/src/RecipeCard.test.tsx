@@ -39,4 +39,21 @@ describe("RecipeCard", () => {
       "true",
     );
   });
+
+  it("renders an imported recipe image and hides failed image requests", () => {
+    render(
+      <RecipeCard
+        recipe={{
+          ...sampleRecipeCard,
+          imageUrl: "https://example.com/pan-seared-liver.jpg",
+        }}
+      />,
+    );
+
+    const image = screen.getByAltText("香煎牛肝成品图");
+    expect(image).toHaveAttribute("src", "https://example.com/pan-seared-liver.jpg");
+
+    fireEvent.error(image);
+    expect(image).toHaveAttribute("hidden");
+  });
 });

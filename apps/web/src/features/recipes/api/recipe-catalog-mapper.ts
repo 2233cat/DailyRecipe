@@ -7,6 +7,7 @@ export interface RecipeCatalogRow {
   time_minutes: number;
   servings: number;
   collection: string;
+  image_url: string | null;
   cuisine: string | null;
   dish_type: string | null;
   difficulty: "easy" | "medium" | "hard" | null;
@@ -62,6 +63,7 @@ export function mapRecipeCatalogRow(
       title: localized?.title ?? row.number,
       subtitle: localized?.subtitle ?? "",
       englishTitle: secondary?.title ?? localized?.title ?? "",
+      ...(row.image_url ? { imageUrl: row.image_url } : {}),
       tags: row.tags,
       ingredients: ingredients.map((ingredient, index) => ({
         name: localized?.ingredient_lines[index] ?? ingredient.raw_text ?? ingredient.name,

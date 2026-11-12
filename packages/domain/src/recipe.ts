@@ -78,6 +78,7 @@ export const RecipeCardContentSchema = z.object({
   title: z.string().min(1),
   subtitle: z.string().min(1),
   englishTitle: z.string().min(1),
+  imageUrl: z.string().url().optional(),
   tags: z.array(z.string().min(1)),
   ingredients: z.array(
     z.object({

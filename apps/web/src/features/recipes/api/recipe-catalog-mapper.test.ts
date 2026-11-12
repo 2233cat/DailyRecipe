@@ -8,6 +8,7 @@ const row: RecipeCatalogRow = {
   time_minutes: 30,
   servings: 2,
   collection: "CookCook · Private recipe collection",
+  image_url: "https://example.com/liver.jpg",
   cuisine: "法式",
   dish_type: "主菜",
   difficulty: "medium",
@@ -75,6 +76,7 @@ describe("mapRecipeCatalogRow", () => {
         title: "香煎牛肝",
         subtitle: "配无花果与黑莓",
         englishTitle: "Pan-Seared Liver",
+        imageUrl: "https://example.com/liver.jpg",
         tags: ["法式主菜", "高蛋白"],
         ingredients: [
           { name: "牛肝", amount: "200 g" },

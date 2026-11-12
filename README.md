@@ -42,6 +42,23 @@ pnpm scheduler
 
 可通过 `SUPABASE_URL` 和 `REMINDER_INTERVAL_MS` 调整调度地址和周期。
 
+## 菜谱 CSV 导入
+
+项目提供可重复执行的菜谱 CSV 导入器，将原始数据的名称、食材、用量、做法、图片、分类和标签分别写入菜谱、翻译、食材与步骤表。先执行 dry-run 检查数据：
+
+```bash
+pnpm import:recipes -- --csv "path/to/caipu_1.csv" --dry-run
+```
+
+确认后执行实际导入：
+
+```bash
+pnpm exec supabase start
+pnpm import:recipes -- --csv "path/to/caipu_1.csv"
+```
+
+本地导入默认连接 `http://127.0.0.1:54321` 并使用本地服务角色密钥。导入远程环境时必须设置 `SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY`，服务角色密钥不能写入任何 `VITE_` 变量。当前 `b95dc-main` 数据标记为 `unverified-user-provided-dataset`，正式发布前仍需完成内容来源与授权审核。
+
 未配置 Supabase 时 Web 仍可展示本地示例卡；登录后会从 Supabase 读取公开菜谱并持久化收藏，也可以根据已确认的冰箱库存食材抽牌推荐。种子数据包含五道中英文示例菜谱，迁移、种子数据和对象存储说明见 `supabase/README.md`。
 
 ## 验证

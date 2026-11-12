@@ -103,7 +103,7 @@
   bottom: calc(12px + env(safe-area-inset-bottom));
   left: auto;
   z-index: 90;
-  width: min(452px, calc(100% - 28px));
+  width: min(420px, calc(100% - 32px));
   min-height: 54px;
   box-sizing: border-box;
   display: grid;
