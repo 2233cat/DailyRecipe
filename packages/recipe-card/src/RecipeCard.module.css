@@ -724,6 +724,10 @@
     margin: 9px 0 8px;
   }
 
+  .backHead[data-has-english-title="false"] + .backHeadRule {
+    margin-top: 6px;
+  }
+
   .recipeGrid {
     flex: 1;
     grid-template-columns: 1fr;

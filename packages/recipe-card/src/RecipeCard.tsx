@@ -169,10 +169,12 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
             aria-hidden={!currentFlipped}
           >
             <div className={styles.backContent}>
-              <header className={styles.backHead}>
+              <header className={styles.backHead} data-has-english-title={hasDistinctEnglishTitle}>
                 <div>
                   <h2 className={`${styles.backTitle} ${styles.goldInk}`}>{recipe.title}</h2>
-                  <p className={styles.backEnTitle}>{recipe.englishTitle}</p>
+                  {hasDistinctEnglishTitle ? (
+                    <p className={styles.backEnTitle}>{recipe.englishTitle}</p>
+                  ) : null}
                 </div>
                 <span className={styles.backNumber}>{recipe.number}</span>
               </header>

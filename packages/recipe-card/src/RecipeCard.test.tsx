@@ -65,19 +65,25 @@ describe("RecipeCard", () => {
     };
     const { container } = render(<RecipeCard recipe={recipe} />);
     const front = container.querySelector<HTMLElement>('[data-face="front"]');
-    if (!front) throw new Error("Front face was not rendered");
+    const back = container.querySelector<HTMLElement>('[data-face="back"]');
+    if (!front || !back) throw new Error("Recipe faces were not rendered");
 
     expect(screen.getByRole("heading", { name: "干煸菜花" })).toBeInTheDocument();
     expect(within(front).queryByText("干煸菜花", { selector: "p" })).not.toBeInTheDocument();
+    expect(within(back).queryByText("干煸菜花", { selector: "p" })).not.toBeInTheDocument();
   });
 
   it("keeps a distinct English script title", () => {
     const { container } = render(<RecipeCard recipe={sampleRecipeCard} />);
     const front = container.querySelector<HTMLElement>('[data-face="front"]');
-    if (!front) throw new Error("Front face was not rendered");
+    const back = container.querySelector<HTMLElement>('[data-face="back"]');
+    if (!front || !back) throw new Error("Recipe faces were not rendered");
 
     expect(
       within(front).getByText("Pan-Seared Liver with Figs & Blackberries", { selector: "p" }),
+    ).toBeInTheDocument();
+    expect(
+      within(back).getByText("Pan-Seared Liver with Figs & Blackberries", { selector: "p" }),
     ).toBeInTheDocument();
   });
 });
