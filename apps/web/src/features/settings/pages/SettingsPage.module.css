@@ -277,3 +277,190 @@
   gap: 14px;
   border-radius: 16px;
 }
+
+.accountPanel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.accountIdentity {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.avatarButton {
+  width: 17px !important;
+  height: 17px;
+  min-height: 17px !important;
+  display: grid !important;
+  flex: 0 0 17px;
+  place-items: center;
+  overflow: hidden;
+  padding: 0 !important;
+  border: 1px solid rgba(60, 60, 67, 0.12) !important;
+  border-radius: 50%;
+  background: #f2f2f7 !important;
+  color: #6e6e73 !important;
+  box-shadow: none;
+}
+
+.avatarButton img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.avatarButton svg {
+  width: 10px;
+  height: 10px;
+}
+
+.avatarPlaceholder {
+  cursor: default;
+}
+
+.accountCopy {
+  min-width: 0;
+}
+
+.nameRow,
+.nameEditor {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.accountPanel h2 {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editNameButton,
+.nameEditor button {
+  width: 28px;
+  min-height: 28px !important;
+  display: grid !important;
+  flex: 0 0 28px;
+  place-items: center;
+  padding: 0 !important;
+  border: 1px solid rgba(60, 60, 67, 0.1) !important;
+  background: #f2f2f7 !important;
+  color: #6e6e73 !important;
+}
+
+.editNameButton svg,
+.nameEditor button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.nameEditor {
+  flex: 1;
+}
+
+.nameEditor input {
+  min-width: 0;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid rgba(17, 17, 17, 0.16);
+  border-radius: 10px;
+  background: #f2f2f7;
+  color: #111111;
+}
+
+.accountAction {
+  justify-self: end;
+  min-height: 38px !important;
+}
+
+.profileMessage {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #6e6e73;
+  font-size: 11px;
+}
+
+.personalizationPanel {
+  margin-bottom: 18px;
+}
+
+.personalizationGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.personalizationGrid label {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  color: #6e6e73;
+  font-size: 12px;
+}
+
+.personalizationGrid input[type="text"] {
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid rgba(60, 60, 67, 0.1);
+  border-radius: 12px;
+  background: #f2f2f7;
+  color: #111111;
+}
+
+.fatLossToggle {
+  min-height: 42px;
+  display: flex !important;
+  grid-template-columns: none;
+  align-items: center;
+  gap: 9px !important;
+  white-space: nowrap;
+}
+
+.fatLossToggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #111111;
+}
+
+.preferenceHint {
+  margin: 0;
+  color: #8e8e93;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .personalizationGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .accountPanel {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

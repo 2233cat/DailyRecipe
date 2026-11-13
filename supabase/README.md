@@ -38,6 +38,8 @@ pnpm import:recipes -- --csv "path/to/caipu_1.csv"
 
 `202611130002_clean_recipe_titles.sql` 定义统一的菜名清洗函数，移除常见营销前缀、创作者前缀、括号说明、冒号前修饰、话题标签和宣传后缀，并更新现有中文菜谱标题。后续 CSV 导入器使用相同规则。
 
+`202611140001_profile_personalization.sql` 为 `profiles` 增加 `avatar_url`、`taste_preferences`、`dietary_restrictions` 和 `fat_loss_mode`，并将默认用户名调整为完整邮箱。
+
 ## 手机微信登录
 
 `wechat-oauth` 支持 `mobile_start` 和 `mobile_complete` 两个动作：

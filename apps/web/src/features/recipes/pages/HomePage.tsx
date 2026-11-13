@@ -9,6 +9,7 @@ import { Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/auth-context";
+import { getCurrentUserProfile } from "../../../auth/profile-repository";
 import { trackEvent } from "../../../lib/monitoring";
 import { useDebouncedValue } from "../../../lib/use-debounced-value";
 import { listPantryIngredients } from "../../pantry/api/pantry-repository";
@@ -83,6 +84,7 @@ export function HomePage() {
     () => ["pantry-ingredients", user?.id ?? "guest"] as const,
     [user?.id],
   );
+  const profileQueryKey = useMemo(() => ["user-profile", user?.id ?? "guest"] as const, [user?.id]);
   const recipesQuery = useInfiniteQuery({
     queryKey: recipeQueryKey,
     queryFn: ({ pageParam }) =>
@@ -117,6 +119,11 @@ export function HomePage() {
     queryFn: listPantryIngredients,
     enabled: configured && Boolean(user) && recommendationMode === "pantry",
   });
+  const profileQuery = useQuery({
+    queryKey: profileQueryKey,
+    queryFn: getCurrentUserProfile,
+    enabled: configured && Boolean(user),
+  });
   const pinnedQuery = useQuery({
     queryKey: ["pinned-recipes", locale, pinnedRecipeIds],
     queryFn: () => listRecipesByIds(pinnedRecipeIds, locale),
@@ -124,7 +131,21 @@ export function HomePage() {
     staleTime: 60_000,
   });
   const displayName =
-    typeof user?.user_metadata?.display_name === "string" ? user.user_metadata.display_name : null;
+    profileQuery.data?.displayName ??
+    (typeof user?.user_metadata?.display_name === "string"
+      ? user.user_metadata.display_name
+      : null);
+  const recommendationPreferences = useMemo(
+    () =>
+      profileQuery.data
+        ? {
+            tastePreferences: profileQuery.data.tastePreferences,
+            dietaryRestrictions: profileQuery.data.dietaryRestrictions,
+            fatLossMode: profileQuery.data.fatLossMode,
+          }
+        : undefined,
+    [profileQuery.data],
+  );
 
   const copy =
     locale === "zh-CN"
@@ -180,8 +201,14 @@ export function HomePage() {
     const pantryIngredients = pantryQuery.data ?? [];
     const result =
       recommendationMode === "pantry"
-        ? recommendFromPantry(items, pantryIngredients, today)
-        : recommendRandom(items);
+        ? recommendFromPantry(
+            items,
+            pantryIngredients,
+            today,
+            Math.random,
+            recommendationPreferences,
+          )
+        : recommendRandom(items, Math.random, recommendationPreferences);
 
     if (!result) return;
 
@@ -211,6 +238,7 @@ export function HomePage() {
     pantryQuery.isLoading,
     recommendationMode,
     recommendationNonce,
+    recommendationPreferences,
     recommendedRecipeId,
     setRecommendedRecipe,
     user,

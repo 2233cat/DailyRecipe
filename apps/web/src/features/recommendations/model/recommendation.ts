@@ -2,6 +2,7 @@ import {
   recommendRandomRecipe,
   recommendRecipeFromPantry,
   type RecipeCatalogItem,
+  type RecommendationPreferences,
 } from "@cookcook/domain";
 import type { PantryIngredient } from "../../pantry/api/pantry-repository";
 
@@ -15,6 +16,16 @@ function candidates(items: readonly RecipeCatalogItem[]) {
   return items.map((item) => ({
     recipeId: item.id,
     ingredientNames: item.card.ingredients.map((ingredient) => ingredient.name),
+    tags: item.card.tags,
+    searchableText: [
+      item.card.title,
+      item.card.subtitle,
+      item.description,
+      item.cuisine,
+      item.dishType,
+    ]
+      .filter(Boolean)
+      .join(" "),
   }));
 }
 
@@ -35,8 +46,9 @@ function mapResult(
 export function recommendRandom(
   items: readonly RecipeCatalogItem[],
   random: () => number = Math.random,
+  preferences?: RecommendationPreferences,
 ): RecommendationResult | null {
-  return mapResult(items, recommendRandomRecipe(candidates(items), random));
+  return mapResult(items, recommendRandomRecipe(candidates(items), random, preferences));
 }
 
 export function recommendFromPantry(
@@ -44,9 +56,10 @@ export function recommendFromPantry(
   pantryIngredients: readonly PantryIngredient[],
   today: string,
   random: () => number = Math.random,
+  preferences?: RecommendationPreferences,
 ): RecommendationResult | null {
   return mapResult(
     items,
-    recommendRecipeFromPantry(candidates(items), pantryIngredients, today, random),
+    recommendRecipeFromPantry(candidates(items), pantryIngredients, today, random, preferences),
   );
 }

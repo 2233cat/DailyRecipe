@@ -304,16 +304,16 @@
 }
 
 .wechatButton {
-  width: 180px;
-  height: 180px;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 12px;
-  margin-top: 18px;
-  padding: 18px;
+  width: 100%;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 0 16px;
   border: 1px solid rgba(60, 60, 67, 0.1);
-  border-radius: 20px;
+  border-radius: 999px;
   background: linear-gradient(145deg, #f8fbf9, #ffffff);
   color: #111111;
   cursor: pointer;
@@ -335,8 +335,8 @@
 }
 
 .wechatIcon {
-  width: 58px;
-  height: 58px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -346,8 +346,8 @@
 }
 
 .wechatIcon svg {
-  width: 28px;
-  height: 28px;
+  width: 18px;
+  height: 18px;
   stroke-width: 1.8;
 }
 
