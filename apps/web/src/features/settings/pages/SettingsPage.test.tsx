@@ -82,6 +82,17 @@ describe("SettingsPage", () => {
     expect(screen.queryByText("删除账号")).not.toBeInTheDocument();
   });
 
+  it("shows save feedback after saving pantry reminders", async () => {
+    renderSettings();
+    await screen.findByRole("heading", { name: "冰箱提醒" });
+    const reminderForm = screen.getByRole("heading", { name: "冰箱提醒" }).closest("form");
+    if (!reminderForm) throw new Error("Reminder form was not rendered");
+
+    fireEvent.click(within(reminderForm).getByRole("button", { name: "保存" }));
+
+    expect(await within(reminderForm).findByText("保存成功")).toBeInTheDocument();
+  });
+
   it("edits username and personalization preferences", async () => {
     renderSettings();
     await screen.findByText("个性化设置");

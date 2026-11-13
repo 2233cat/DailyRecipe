@@ -92,9 +92,11 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
   const [fatLossMode, setFatLossMode] = useState(false);
   const [accountMessage, setAccountMessage] = useState<string | null>(null);
   const [personalizationMessage, setPersonalizationMessage] = useState<string | null>(null);
+  const [reminderMessage, setReminderMessage] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const accountMessageTimer = useRef<number | null>(null);
   const personalizationMessageTimer = useRef<number | null>(null);
+  const reminderMessageTimer = useRef<number | null>(null);
   const nativePlatform = isNativePlatform();
   const preferenceKey = ["notification-preference", user?.id ?? "guest"] as const;
   const profileKey = ["user-profile", user?.id ?? "guest"] as const;
@@ -153,6 +155,7 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
       if (personalizationMessageTimer.current !== null) {
         window.clearTimeout(personalizationMessageTimer.current);
       }
+      if (reminderMessageTimer.current !== null) window.clearTimeout(reminderMessageTimer.current);
     },
     [],
   );
@@ -174,10 +177,16 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
     showTimedMessage(message, setAccountMessage, accountMessageTimer);
   const showPersonalizationMessage = (message: string) =>
     showTimedMessage(message, setPersonalizationMessage, personalizationMessageTimer);
+  const showReminderMessage = (message: string) =>
+    showTimedMessage(message, setReminderMessage, reminderMessageTimer);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    saveMutation.mutate();
+    setReminderMessage(null);
+    saveMutation.mutate(undefined, {
+      onSuccess: () => showReminderMessage("保存成功"),
+      onError: (error) => showReminderMessage(error instanceof Error ? error.message : "保存失败"),
+    });
   };
 
   const copy =
@@ -548,6 +557,11 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
           />
         </label>
 
+        {reminderMessage ? (
+          <p className={styles.profileMessage} role="status">
+            {reminderMessage}
+          </p>
+        ) : null}
         <button className={styles.save} disabled={saveMutation.isPending} type="submit">
           <Save aria-hidden="true" />
           {copy.save}
