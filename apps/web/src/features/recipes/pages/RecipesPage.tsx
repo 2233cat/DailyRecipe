@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ArrowUpRight, LoaderCircle, Search } from "lucide-react";
+import { ArrowUpRight, LoaderCircle, Search, Utensils } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDebouncedValue } from "../../../lib/use-debounced-value";
@@ -143,7 +143,21 @@ export function RecipesPage() {
                     type="button"
                     onClick={() => navigate(`/recipes/${item.id}`)}
                   >
-                    <span className={styles.number}>{item.card.number}</span>
+                    <span className={styles.thumbnail}>
+                      <Utensils aria-hidden="true" />
+                      {item.card.imageUrl ? (
+                        <img
+                          src={item.card.imageUrl}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          onError={(event) => {
+                            event.currentTarget.hidden = true;
+                          }}
+                        />
+                      ) : null}
+                    </span>
                     <span className={styles.content}>
                       <strong>{item.card.title}</strong>
                       <small>{item.card.subtitle}</small>

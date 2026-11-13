@@ -35,3 +35,5 @@ pnpm import:recipes -- --csv "path/to/caipu_1.csv"
 - 为标题、描述和食材名称添加 `pg_trgm` GIN 索引。
 
 菜谱图片由 `recipe-image` Edge Function 代理。函数只允许 `*.douguo.net`，限制最多三次重定向、`image/*` 内容类型和 `10MB` 最大体积。
+
+`202611130002_clean_recipe_titles.sql` 定义统一的菜名清洗函数，移除常见营销前缀、创作者前缀、括号说明、冒号前修饰、话题标签和宣传后缀，并更新现有中文菜谱标题。后续 CSV 导入器使用相同规则。

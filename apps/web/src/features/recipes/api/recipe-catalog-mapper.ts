@@ -1,4 +1,4 @@
-import type { Locale, RecipeCatalogItem } from "@cookcook/domain";
+import { cleanRecipeTitle, type Locale, type RecipeCatalogItem } from "@cookcook/domain";
 import { getRecipeImageUrl } from "../../../lib/supabase";
 
 export interface RecipeCatalogRow {
@@ -61,7 +61,7 @@ export function mapRecipeCatalogRow(
     description: localized?.description ?? localized?.subtitle ?? "",
     card: {
       number: row.number,
-      title: localized?.title ?? row.number,
+      title: cleanRecipeTitle(localized?.title ?? row.number),
       subtitle: localized?.subtitle ?? "",
       englishTitle: secondary?.title ?? localized?.title ?? "",
       ...(row.image_url ? { imageUrl: getRecipeImageUrl(row.image_url) } : {}),

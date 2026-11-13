@@ -182,3 +182,224 @@
     animation-duration: 1ms;
   }
 }
+
+.backdrop {
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.32);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.panel {
+  position: relative;
+  width: min(100%, 448px);
+  max-height: calc(100svh - 48px);
+  padding: 18px 20px 24px;
+  border: 1px solid rgba(60, 60, 67, 0.08);
+  border-radius: 28px;
+  background: #f2f2f7;
+  color: #1d1d1f;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.24);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.panel::before {
+  content: "";
+  width: 38px;
+  height: 5px;
+  display: block;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  background: rgba(60, 60, 67, 0.18);
+}
+
+.head {
+  align-items: center;
+  padding: 2px 2px 0;
+}
+
+.eyebrow {
+  color: #8e8e93;
+  font-family: var(--cook-font-cn);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.title {
+  margin-top: 6px;
+  color: #111111;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.close {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(60, 60, 67, 0.08);
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.authGrid {
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.emailColumn,
+.wechatPane {
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid rgba(60, 60, 67, 0.08);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.05);
+}
+
+.wechatPane {
+  align-items: center;
+  padding-left: 18px;
+}
+
+.tabs {
+  gap: 3px;
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: #f2f2f7;
+}
+
+.tab {
+  min-height: 44px;
+  border-radius: 11px;
+  color: #6e6e73;
+  font-size: 14px;
+}
+
+.tabActive {
+  background: #ffffff;
+  color: #111111;
+  font-weight: 600;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.form {
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.field {
+  gap: 7px;
+}
+
+.label {
+  color: #6e6e73;
+  font-size: 13px;
+}
+
+.input {
+  min-height: 50px;
+  padding: 0 14px;
+  border-color: transparent;
+  border-radius: 14px;
+  background: #f2f2f7;
+  color: #111111;
+}
+
+.input:focus {
+  border-color: #111111;
+  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
+}
+
+.message {
+  color: #6e6e73;
+  font-size: 12px;
+}
+
+.error {
+  color: #c24136;
+}
+
+.submit {
+  min-height: 50px;
+  border: 0;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.close:hover,
+.submit:not(:disabled):hover {
+  border-color: transparent;
+  background: #2c2c2e;
+}
+
+.close:hover {
+  border-color: rgba(60, 60, 67, 0.12);
+  background: #ffffff;
+}
+
+.close:focus-visible,
+.tab:focus-visible,
+.submit:focus-visible {
+  outline-color: #111111;
+}
+
+.wechatHead {
+  gap: 10px;
+}
+
+.wechatEyebrow {
+  color: #8e8e93;
+  font-family: var(--cook-font-cn);
+}
+
+.wechatTitle {
+  color: #111111;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.qrFrame {
+  width: 180px;
+  height: 180px;
+  margin-top: 18px;
+  border-color: rgba(60, 60, 67, 0.1);
+  border-radius: 20px;
+  background: #ffffff;
+  color: #6e6e73;
+}
+
+.qrFrame[data-status="unavailable"],
+.qrFrame[data-status="error"] {
+  border-color: rgba(60, 60, 67, 0.12);
+  background: #f2f2f7;
+  color: #8e8e93;
+}
+
+.wechatMessage {
+  color: #8e8e93;
+}
+
+@media (max-width: 720px) {
+  .backdrop {
+    place-items: end center;
+    padding: 0;
+  }
+
+  .panel {
+    width: 100%;
+    max-height: calc(100svh - 12px);
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 28px 28px 0 0;
+  }
+}

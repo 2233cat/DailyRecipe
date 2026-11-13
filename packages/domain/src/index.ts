@@ -5,6 +5,7 @@ export * from "./ingredient-matching";
 export * from "./pantry";
 export * from "./pantry-normalization";
 export * from "./recipe";
+export * from "./recipe-title";
 export * from "./sample";
 export * from "./shopping-list";
 export * from "./recommendation";
