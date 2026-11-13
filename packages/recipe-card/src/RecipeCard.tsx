@@ -95,6 +95,8 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
   ]
     .filter(Boolean)
     .join(" ");
+  const hasDistinctEnglishTitle =
+    recipe.englishTitle.trim().length > 0 && recipe.englishTitle.trim() !== recipe.title.trim();
 
   return (
     <div
@@ -137,7 +139,9 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
                 ) : null}
               </div>
               <div className={styles.frontMain}>
-                <p className={styles.scriptTitle}>{recipe.englishTitle}</p>
+                {hasDistinctEnglishTitle ? (
+                  <p className={styles.scriptTitle}>{recipe.englishTitle}</p>
+                ) : null}
                 <h1 className={`${styles.dishTitle} ${styles.goldInk}`}>{recipe.title}</h1>
                 <p className={styles.dishSubtitle}>{recipe.subtitle}</p>
                 <div className={styles.titleRule} aria-hidden="true">

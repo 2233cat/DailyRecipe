@@ -171,3 +171,4 @@
 - 微信登录移除二维码依赖，改为 Android OpenSDK：新增 Capacitor 插件、`WXEntryActivity`、mobile start/complete Edge Function 流程和 Web 原生调用封装。
 - 使用项目内 JDK 21、Android SDK 36 和微信 OpenSDK `6.8.34` 完成 `assembleDebug`；登录卡片在 390×844 下显示微信登录按钮，二维码图像数量为 0。
 - 本次通过 `pnpm typecheck`、`pnpm lint`、57 项单元测试、`pnpm build` 和 `pnpm format:check`；微信 mobile start 接口实测返回公开 AppID 和签名 state。
+- 食谱卡隐藏与中文主菜名相同的英文回退标题，避免导入菜谱正面重复显示“干煸菜花”等文字；独立英文标题仍正常显示。

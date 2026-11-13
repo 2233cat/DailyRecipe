@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { sampleRecipeCard } from "@cookcook/domain";
 import { describe, expect, it } from "vitest";
 import { RecipeCard } from "./RecipeCard";
@@ -55,5 +55,29 @@ describe("RecipeCard", () => {
 
     fireEvent.error(image);
     expect(image).toHaveAttribute("hidden");
+  });
+
+  it("does not repeat the Chinese title when no English title is available", () => {
+    const recipe = {
+      ...sampleRecipeCard,
+      title: "干煸菜花",
+      englishTitle: "干煸菜花",
+    };
+    const { container } = render(<RecipeCard recipe={recipe} />);
+    const front = container.querySelector<HTMLElement>('[data-face="front"]');
+    if (!front) throw new Error("Front face was not rendered");
+
+    expect(screen.getByRole("heading", { name: "干煸菜花" })).toBeInTheDocument();
+    expect(within(front).queryByText("干煸菜花", { selector: "p" })).not.toBeInTheDocument();
+  });
+
+  it("keeps a distinct English script title", () => {
+    const { container } = render(<RecipeCard recipe={sampleRecipeCard} />);
+    const front = container.querySelector<HTMLElement>('[data-face="front"]');
+    if (!front) throw new Error("Front face was not rendered");
+
+    expect(
+      within(front).getByText("Pan-Seared Liver with Figs & Blackberries", { selector: "p" }),
+    ).toBeInTheDocument();
   });
 });
