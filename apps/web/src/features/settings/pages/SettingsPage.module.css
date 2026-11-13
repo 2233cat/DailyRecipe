@@ -295,11 +295,11 @@
 }
 
 .avatarButton {
-  width: 17px !important;
-  height: 17px;
-  min-height: 17px !important;
+  width: 30px !important;
+  height: 30px;
+  min-height: 30px !important;
   display: grid !important;
-  flex: 0 0 17px;
+  flex: 0 0 30px;
   place-items: center;
   overflow: hidden;
   padding: 0 !important;
@@ -318,8 +318,8 @@
 }
 
 .avatarButton svg {
-  width: 10px;
-  height: 10px;
+  width: 16px;
+  height: 16px;
 }
 
 .avatarPlaceholder {
@@ -399,7 +399,7 @@
 
 .personalizationGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: 1fr;
   align-items: end;
   gap: 10px;
 }
@@ -430,6 +430,10 @@
   align-items: center;
   gap: 9px !important;
   white-space: nowrap;
+}
+
+.personalizationPanel .save {
+  justify-self: end;
 }
 
 .fatLossToggle input {

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthContext, type AuthContextValue } from "../../../auth/auth-context";
 import type { UserProfile, UserProfilePatch } from "../../../auth/profile-repository";
 import { SettingsPage } from "./SettingsPage";
@@ -68,6 +68,10 @@ function renderSettings() {
 }
 
 describe("SettingsPage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("shows account controls and removes account deletion", async () => {
     renderSettings();
 
@@ -90,6 +94,7 @@ describe("SettingsPage", () => {
     await waitFor(() =>
       expect(updateCurrentUserProfile).toHaveBeenCalledWith({ displayName: "厨房小明" }),
     );
+    expect(await screen.findByText("已保存")).toBeInTheDocument();
 
     const personalizationHeading = screen.getByRole("heading", { name: "个性化设置" });
     const form = personalizationHeading.closest("form");
@@ -110,5 +115,6 @@ describe("SettingsPage", () => {
         fatLossMode: true,
       }),
     );
+    expect(await screen.findByText("保存成功")).toBeInTheDocument();
   });
 });

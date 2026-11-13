@@ -90,8 +90,11 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
   const [tasteText, setTasteText] = useState("");
   const [restrictionText, setRestrictionText] = useState("");
   const [fatLossMode, setFatLossMode] = useState(false);
-  const [profileMessage, setProfileMessage] = useState<string | null>(null);
+  const [accountMessage, setAccountMessage] = useState<string | null>(null);
+  const [personalizationMessage, setPersonalizationMessage] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const accountMessageTimer = useRef<number | null>(null);
+  const personalizationMessageTimer = useRef<number | null>(null);
   const nativePlatform = isNativePlatform();
   const preferenceKey = ["notification-preference", user?.id ?? "guest"] as const;
   const profileKey = ["user-profile", user?.id ?? "guest"] as const;
@@ -123,10 +126,6 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
     mutationFn: updateCurrentUserProfile,
     onSuccess: (profile) => {
       queryClient.setQueryData(profileKey, profile);
-      setProfileMessage("已保存");
-    },
-    onError: (error) => {
-      setProfileMessage(error instanceof Error ? error.message : "保存失败");
     },
   });
 
@@ -147,6 +146,34 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
     setRestrictionText(profileQuery.data.dietaryRestrictions.join("、"));
     setFatLossMode(profileQuery.data.fatLossMode);
   }, [profileQuery.data, user?.email]);
+
+  useEffect(
+    () => () => {
+      if (accountMessageTimer.current !== null) window.clearTimeout(accountMessageTimer.current);
+      if (personalizationMessageTimer.current !== null) {
+        window.clearTimeout(personalizationMessageTimer.current);
+      }
+    },
+    [],
+  );
+
+  const showTimedMessage = (
+    message: string,
+    setter: (value: string | null) => void,
+    timer: { current: number | null },
+  ) => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    setter(message);
+    timer.current = window.setTimeout(() => {
+      setter(null);
+      timer.current = null;
+    }, 3000);
+  };
+
+  const showAccountMessage = (message: string) =>
+    showTimedMessage(message, setAccountMessage, accountMessageTimer);
+  const showPersonalizationMessage = (message: string) =>
+    showTimedMessage(message, setPersonalizationMessage, personalizationMessageTimer);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -219,11 +246,15 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
 
   const saveDisplayName = () => {
     const nextName = displayName.trim() || user?.email || "";
-    setProfileMessage(null);
+    setAccountMessage(null);
     profileMutation.mutate(
       { displayName: nextName },
       {
-        onSuccess: () => setEditingName(false),
+        onSuccess: () => {
+          setEditingName(false);
+          showAccountMessage("已保存");
+        },
+        onError: (error) => showAccountMessage(error instanceof Error ? error.message : "保存失败"),
       },
     );
   };
@@ -232,23 +263,37 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    setProfileMessage(null);
+    setAccountMessage(null);
     try {
       const avatarUrl = await resizeAvatar(file);
-      profileMutation.mutate({ avatarUrl });
+      profileMutation.mutate(
+        { avatarUrl },
+        {
+          onSuccess: () => showAccountMessage("保存成功"),
+          onError: (error) =>
+            showAccountMessage(error instanceof Error ? error.message : "保存失败"),
+        },
+      );
     } catch (error) {
-      setProfileMessage(error instanceof Error ? error.message : copy.uploadAvatar);
+      showAccountMessage(error instanceof Error ? error.message : copy.uploadAvatar);
     }
   };
 
   const savePersonalization = (event: FormEvent) => {
     event.preventDefault();
-    setProfileMessage(null);
-    profileMutation.mutate({
-      tastePreferences: splitPreferenceTerms(tasteText),
-      dietaryRestrictions: splitPreferenceTerms(restrictionText),
-      fatLossMode,
-    });
+    setPersonalizationMessage(null);
+    profileMutation.mutate(
+      {
+        tastePreferences: splitPreferenceTerms(tasteText),
+        dietaryRestrictions: splitPreferenceTerms(restrictionText),
+        fatLossMode,
+      },
+      {
+        onSuccess: () => showPersonalizationMessage("保存成功"),
+        onError: (error) =>
+          showPersonalizationMessage(error instanceof Error ? error.message : "保存失败"),
+      },
+    );
   };
 
   const currentDisplayName = profileQuery.data?.displayName ?? user?.email ?? copy.loggedOut;
@@ -346,9 +391,9 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
         aria-label={copy.uploadAvatar}
         onChange={(event) => void handleAvatarChange(event)}
       />
-      {profileMessage ? (
+      {accountMessage ? (
         <p className={styles.profileMessage} role="status">
-          {profileMessage}
+          {accountMessage}
         </p>
       ) : null}
     </section>
@@ -414,6 +459,11 @@ export function SettingsPage({ onOpenAuth }: { onOpenAuth: () => void }) {
           </label>
         </div>
         <p className={styles.preferenceHint}>{copy.personalizationHint}</p>
+        {personalizationMessage ? (
+          <p className={styles.profileMessage} role="status">
+            {personalizationMessage}
+          </p>
+        ) : null}
         <button className={styles.save} disabled={profileMutation.isPending} type="submit">
           <Save aria-hidden="true" />
           {copy.save}
