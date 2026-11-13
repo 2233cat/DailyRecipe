@@ -725,7 +725,7 @@
   }
 
   .backHead[data-has-english-title="false"] + .backHeadRule {
-    margin-top: 6px;
+    margin-top: 3px;
   }
 
   .recipeGrid {
