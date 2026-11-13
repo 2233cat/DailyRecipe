@@ -5,17 +5,25 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgb(0 0 0 / 76%);
-  backdrop-filter: blur(10px);
+  background: rgb(0 0 0 / 62%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 .panel {
-  width: min(100%, 400px);
-  padding: 26px;
-  border: 1px solid var(--cook-color-line);
+  width: min(100%, 820px);
+  max-height: calc(100svh - 40px);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 24%, transparent);
   border-radius: var(--cook-radius-card);
-  background: linear-gradient(145deg, var(--cook-color-card), var(--cook-color-card-deep));
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--cook-color-card) 91%, transparent), #080604),
+    rgb(9 7 4 / 84%);
   box-shadow: 0 32px 90px rgb(0 0 0 / 68%);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  backdrop-filter: blur(22px) saturate(125%);
 }
 
 .head {
@@ -55,6 +63,17 @@
   cursor: pointer;
 }
 
+.authGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 258px;
+  gap: 28px;
+  margin-top: 24px;
+}
+
+.emailColumn {
+  min-width: 0;
+}
+
 .close svg {
   width: 17px;
   height: 17px;
@@ -64,7 +83,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
-  margin-top: 24px;
   padding: 4px;
   border: 1px solid var(--cook-color-line);
   border-radius: 7px;
@@ -132,6 +150,92 @@
   color: #d98272;
 }
 
+.wechatPane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-left: 26px;
+  border-left: 1px solid var(--cook-color-line);
+}
+
+.wechatHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wechatHead > svg {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  color: #70c985;
+}
+
+.wechatEyebrow {
+  margin: 0 0 3px;
+  color: var(--cook-color-text-muted);
+  font-family: var(--cook-font-serif);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.wechatTitle {
+  margin: 0;
+  color: var(--cook-color-gold);
+  font-family: var(--cook-font-title);
+  font-size: 18px;
+  font-weight: 300;
+}
+
+.qrFrame {
+  width: 194px;
+  height: 194px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  margin-top: 20px;
+  padding: 9px;
+  border: 1px solid color-mix(in srgb, var(--cook-color-gold) 32%, transparent);
+  border-radius: 8px;
+  background: #f8f3e8;
+  color: #5e553f;
+}
+
+.qrFrame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.qrFrame > svg {
+  width: 46px;
+  height: 46px;
+}
+
+.qrFrame[data-status="unavailable"],
+.qrFrame[data-status="error"] {
+  border-style: dashed;
+  border-color: var(--cook-color-line);
+  background: rgb(0 0 0 / 24%);
+  color: var(--cook-color-text-muted);
+}
+
+.qrSpin {
+  animation: spin 800ms linear infinite;
+}
+
+.wechatMessage {
+  max-width: 220px;
+  margin: 14px 0 0;
+  color: var(--cook-color-text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .submit {
   min-height: 46px;
   display: inline-flex;
@@ -177,9 +281,80 @@
   }
 }
 
+@media (max-width: 720px) {
+  .backdrop {
+    padding: 0;
+  }
+
+  .panel {
+    width: 100%;
+    max-height: 100svh;
+    border-radius: 0;
+  }
+
+  .authGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .wechatPane {
+    padding: 24px 0 0;
+    border-top: 1px solid var(--cook-color-line);
+    border-left: 0;
+  }
+}
+
+.wechatButton {
+  width: 180px;
+  height: 180px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid rgba(60, 60, 67, 0.1);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #f8fbf9, #ffffff);
+  color: #111111;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.wechatButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.wechatButton:not(:disabled):hover,
+.wechatButton:focus-visible {
+  border-color: rgba(7, 193, 96, 0.42);
+  background: #ffffff;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(7, 193, 96, 0.1);
+}
+
+.wechatIcon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #07c160;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(7, 193, 96, 0.24);
+}
+
+.wechatIcon svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.8;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spin {
     animation-duration: 1ms;
+    animation-iteration-count: 1;
   }
 }
 

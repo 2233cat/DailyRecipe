@@ -1,4 +1,4 @@
-import { LoaderCircle, LogIn, UserPlus, X } from "lucide-react";
+import { LoaderCircle, LogIn, MessageCircle, UserPlus, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { useAuth } from "./auth-context";
 import styles from "./AuthPanel.module.css";
@@ -6,7 +6,8 @@ import styles from "./AuthPanel.module.css";
 type AuthMode = "sign-in" | "sign-up";
 
 export function AuthPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { configured, signIn, signUp } = useAuth();
+  const { clearWechatLoginError, configured, signIn, signInWithWechat, signUp, wechatLoginError } =
+    useAuth();
   const emailId = useId();
   const passwordId = useId();
   const emailRef = useRef<HTMLInputElement>(null);
@@ -17,10 +18,19 @@ export function AuthPanel({ open, onClose }: { open: boolean; onClose: () => voi
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [messageKind, setMessageKind] = useState<"info" | "error">("info");
+  const [wechatPending, setWechatPending] = useState(false);
+  const [wechatMessage, setWechatMessage] = useState("使用已安装的微信 App 一键登录。");
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+
+  useEffect(() => {
+    if (!open || !wechatLoginError) return;
+    setMessageKind("error");
+    setMessage(wechatLoginError);
+    clearWechatLoginError();
+  }, [clearWechatLoginError, open, wechatLoginError]);
 
   useEffect(() => {
     if (!open) return;
@@ -80,6 +90,21 @@ export function AuthPanel({ open, onClose }: { open: boolean; onClose: () => voi
     }
   };
 
+  const handleWechatLogin = async () => {
+    if (!configured || wechatPending) return;
+
+    setWechatPending(true);
+    setWechatMessage("正在唤起微信...");
+    try {
+      await signInWithWechat();
+      onClose();
+    } catch (error) {
+      setWechatMessage(error instanceof Error ? error.message : "微信登录失败，请稍后重试。");
+    } finally {
+      setWechatPending(false);
+    }
+  };
+
   return (
     <div className={styles.backdrop} onMouseDown={handleBackdropClick}>
       <section
@@ -106,85 +131,122 @@ export function AuthPanel({ open, onClose }: { open: boolean; onClose: () => voi
           </button>
         </header>
 
-        <div className={styles.tabs} role="group" aria-label="认证方式">
-          <button
-            className={`${styles.tab} ${mode === "sign-in" ? styles.tabActive : ""}`}
-            type="button"
-            aria-pressed={mode === "sign-in"}
-            onClick={() => switchMode("sign-in")}
-          >
-            登录
-          </button>
-          <button
-            className={`${styles.tab} ${mode === "sign-up" ? styles.tabActive : ""}`}
-            type="button"
-            aria-pressed={mode === "sign-up"}
-            onClick={() => switchMode("sign-up")}
-          >
-            注册
-          </button>
-        </div>
+        <div className={styles.authGrid}>
+          <div className={styles.emailColumn}>
+            <div className={styles.tabs} role="group" aria-label="认证方式">
+              <button
+                className={`${styles.tab} ${mode === "sign-in" ? styles.tabActive : ""}`}
+                type="button"
+                aria-pressed={mode === "sign-in"}
+                onClick={() => switchMode("sign-in")}
+              >
+                登录
+              </button>
+              <button
+                className={`${styles.tab} ${mode === "sign-up" ? styles.tabActive : ""}`}
+                type="button"
+                aria-pressed={mode === "sign-up"}
+                onClick={() => switchMode("sign-up")}
+              >
+                注册
+              </button>
+            </div>
 
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <label className={styles.field} htmlFor={emailId}>
-            <span className={styles.label}>邮箱</span>
-            <input
-              ref={emailRef}
-              id={emailId}
-              className={styles.input}
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
+            <form className={styles.form} onSubmit={handleSubmit}>
+              <label className={styles.field} htmlFor={emailId}>
+                <span className={styles.label}>邮箱</span>
+                <input
+                  ref={emailRef}
+                  id={emailId}
+                  className={styles.input}
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
 
-          <label className={styles.field} htmlFor={passwordId}>
-            <span className={styles.label}>密码</span>
-            <input
-              id={passwordId}
-              className={styles.input}
-              type="password"
-              autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-              minLength={8}
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </label>
+              <label className={styles.field} htmlFor={passwordId}>
+                <span className={styles.label}>密码</span>
+                <input
+                  id={passwordId}
+                  className={styles.input}
+                  type="password"
+                  autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+                  minLength={8}
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
 
-          {message ? (
-            <p
-              className={`${styles.message} ${messageKind === "error" ? styles.error : ""}`}
-              role={messageKind === "error" ? "alert" : "status"}
+              {message ? (
+                <p
+                  className={`${styles.message} ${messageKind === "error" ? styles.error : ""}`}
+                  role={messageKind === "error" ? "alert" : "status"}
+                >
+                  {message}
+                </p>
+              ) : null}
+
+              {!configured ? (
+                <p className={styles.message} role="status">
+                  当前运行在本地示例模式，配置 Supabase 后可启用账户。
+                </p>
+              ) : null}
+
+              <button
+                className={styles.submit}
+                type="submit"
+                aria-label={mode === "sign-in" ? "提交登录" : "提交注册"}
+                disabled={!configured || pending}
+              >
+                {pending ? (
+                  <LoaderCircle className={styles.spin} aria-hidden="true" />
+                ) : mode === "sign-in" ? (
+                  <LogIn aria-hidden="true" />
+                ) : (
+                  <UserPlus aria-hidden="true" />
+                )}
+                {pending ? "处理中" : mode === "sign-in" ? "登录" : "创建账户"}
+              </button>
+            </form>
+          </div>
+
+          <aside className={styles.wechatPane} aria-label="微信登录">
+            <div className={styles.wechatHead}>
+              <MessageCircle aria-hidden="true" />
+              <div>
+                <p className={styles.wechatEyebrow}>WeChat sign in</p>
+                <h3 className={styles.wechatTitle}>微信登录</h3>
+              </div>
+            </div>
+
+            <button
+              className={styles.wechatButton}
+              type="button"
+              disabled={!configured || wechatPending}
+              onClick={() => void handleWechatLogin()}
             >
-              {message}
-            </p>
-          ) : null}
+              <span className={styles.wechatIcon}>
+                {wechatPending ? (
+                  <LoaderCircle className={styles.spin} aria-hidden="true" />
+                ) : (
+                  <MessageCircle aria-hidden="true" />
+                )}
+              </span>
+              <span>{wechatPending ? "正在唤起微信..." : "微信登录"}</span>
+            </button>
 
-          {!configured ? (
-            <p className={styles.message} role="status">
-              当前运行在本地示例模式，配置 Supabase 后可启用账户。
+            <p
+              className={styles.wechatMessage}
+              role={wechatMessage.includes("失败") ? "alert" : "status"}
+            >
+              {wechatMessage}
             </p>
-          ) : null}
-
-          <button
-            className={styles.submit}
-            type="submit"
-            aria-label={mode === "sign-in" ? "提交登录" : "提交注册"}
-            disabled={!configured || pending}
-          >
-            {pending ? (
-              <LoaderCircle className={styles.spin} aria-hidden="true" />
-            ) : mode === "sign-in" ? (
-              <LogIn aria-hidden="true" />
-            ) : (
-              <UserPlus aria-hidden="true" />
-            )}
-            {pending ? "处理中" : mode === "sign-in" ? "登录" : "创建账户"}
-          </button>
-        </form>
+          </aside>
+        </div>
       </section>
     </div>
   );

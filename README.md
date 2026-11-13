@@ -67,6 +67,23 @@ pnpm import:recipes -- --csv "path/to/caipu_1.csv"
 pnpm exec supabase functions serve recipe-image --no-verify-jwt
 ```
 
+## 手机微信登录
+
+Android App 通过微信 OpenSDK 直接唤起已安装的微信完成授权。Edge Function `wechat-oauth` 只负责生成签名 state、交换微信 code 并签发 Supabase 登录凭据，`WECHAT_APP_SECRET` 不得写入客户端。
+
+需要把 Android 包名 `com.cookcook.app` 和实际签名证书登记到微信开放平台移动应用。开发环境使用 Debug 签名时，也必须登记对应的 Debug 签名；正式包需要登记 release keystore 的签名摘要。
+
+本地启动微信登录函数：
+
+```powershell
+$env:WECHAT_APP_ID = "你的移动应用 AppID"
+$env:WECHAT_APP_SECRET = "你的移动应用 AppSecret"
+$env:WECHAT_STATE_SECRET = "至少 32 位的随机字符串"
+pnpm supabase:functions
+```
+
+网页预览不会显示二维码。点击“微信登录”会提示仅在安装了 CookCook 和微信的手机 App 中可用。
+
 未配置 Supabase 时 Web 仍可展示本地示例卡；登录后会从 Supabase 读取公开菜谱并持久化收藏，也可以根据已确认的冰箱库存食材抽牌推荐。种子数据包含五道中英文示例菜谱，迁移、种子数据和对象存储说明见 `supabase/README.md`。
 
 ## 验证

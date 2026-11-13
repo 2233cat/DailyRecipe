@@ -23,6 +23,11 @@ const values = {
   OCR_API_KEY: process.env.OCR_API_KEY ?? "",
   FCM_SEND_ENDPOINT: process.env.FCM_SEND_ENDPOINT ?? "https://fcm.googleapis.com/fcm/send",
   FCM_SERVER_KEY: process.env.FCM_SERVER_KEY ?? "",
+  WECHAT_APP_ID: process.env.WECHAT_APP_ID ?? "",
+  WECHAT_APP_SECRET: process.env.WECHAT_APP_SECRET ?? "",
+  WECHAT_REDIRECT_URI: process.env.WECHAT_REDIRECT_URI ?? "",
+  WECHAT_STATE_SECRET: process.env.WECHAT_STATE_SECRET ?? "",
+  APP_URL: process.env.APP_URL ?? "http://127.0.0.1:5173",
 };
 
 writeFileSync(

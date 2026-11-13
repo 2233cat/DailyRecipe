@@ -6,9 +6,12 @@ export interface AuthContextValue {
   loading: boolean;
   session: Session | null;
   user: User | null;
+  wechatLoginError: string | null;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<{ needsEmailConfirmation: boolean }>;
+  signInWithWechat: () => Promise<void>;
   signOut: () => Promise<void>;
+  clearWechatLoginError: () => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

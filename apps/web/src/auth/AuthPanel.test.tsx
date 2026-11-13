@@ -9,9 +9,12 @@ const value: AuthContextValue = {
   loading: false,
   session: null,
   user: null,
+  wechatLoginError: null,
   signIn: asyncNoop,
   signUp: vi.fn(async () => ({ needsEmailConfirmation: false })),
+  signInWithWechat: asyncNoop,
   signOut: asyncNoop,
+  clearWechatLoginError: vi.fn(),
 };
 
 describe("AuthPanel", () => {
@@ -29,5 +32,18 @@ describe("AuthPanel", () => {
 
     expect(screen.getByRole("dialog", { name: "创建账户" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "提交注册" })).toBeDisabled();
+    expect(screen.getByRole("complementary", { name: "微信登录" })).toBeInTheDocument();
+  });
+
+  it("starts native WeChat login from the WeChat card", () => {
+    const signInWithWechat = vi.fn(async () => undefined);
+    render(
+      <AuthContext.Provider value={{ ...value, configured: true, signInWithWechat }}>
+        <AuthPanel open onClose={() => undefined} />
+      </AuthContext.Provider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "微信登录" }));
+    expect(signInWithWechat).toHaveBeenCalledOnce();
   });
 });

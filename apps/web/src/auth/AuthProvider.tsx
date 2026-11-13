@@ -1,12 +1,14 @@
 import type { Session } from "@supabase/supabase-js";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthContext, type AuthContextValue } from "./auth-context";
+import { completeWechatLogin, signInWithWechat as completeNativeWechatLogin } from "./wechat-login";
 import { getSupabaseClient, isSupabaseConfigured } from "../lib/supabase";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const configured = isSupabaseConfigured();
   const [loading, setLoading] = useState(configured);
   const [session, setSession] = useState<Session | null>(null);
+  const [wechatLoginError, setWechatLoginError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!configured) return;
@@ -15,8 +17,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let unsubscribe: (() => void) | undefined;
 
     void getSupabaseClient()
-      .then((client) => {
+      .then(async (client) => {
         if (!active) return;
+
+        const wechatResult = await completeWechatLogin(client);
+        if (!active) return;
+        if (wechatResult.errorMessage) setWechatLoginError(wechatResult.errorMessage);
 
         const {
           data: { subscription },
@@ -71,17 +77,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [configured],
   );
 
+  const signInWithWechat = useCallback(async () => {
+    if (!configured) throw new Error("Supabase is not configured.");
+    const client = await getSupabaseClient();
+    await completeNativeWechatLogin(client);
+  }, [configured]);
+
+  const clearWechatLoginError = useCallback(() => setWechatLoginError(null), []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       configured,
       loading,
       session,
       user: session?.user ?? null,
+      wechatLoginError,
       signIn,
       signUp,
+      signInWithWechat,
       signOut,
+      clearWechatLoginError,
     }),
-    [configured, loading, session, signIn, signOut, signUp],
+    [
+      clearWechatLoginError,
+      configured,
+      loading,
+      session,
+      signIn,
+      signInWithWechat,
+      signOut,
+      signUp,
+      wechatLoginError,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

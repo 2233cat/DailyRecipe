@@ -166,3 +166,8 @@
 - `/recipes` 左侧编号改为成品图缩略图，390px 视口下首屏 12 个可见项图片全部加载成功。
 - 登录/注册弹层改为移动端底部应用 Sheet，使用浅灰页面、白色卡片、系统字体、统一圆角和黑色主按钮；390×844 下宽度 390px、顶部圆角 28px，登录/注册模式切换通过。
 - 本次通过 `pnpm typecheck`、`pnpm lint`、56 项单元测试、`pnpm build` 和 `pnpm format:check`。
+- 收紧手机卡背标题、英文副标题、分隔线和食材/步骤间距；390px 下背面总滚动高度由 `763px` 降至 `656px`。
+- 菜名清洗升级为候选提取和食材/烹饪词评分，并回写 4,617 条仍含修饰的数据库标题；抽查得到糖醋带鱼、黄焖鸡、啤酒鸭腿、酸豆角炒肉丝等标准菜名。
+- 微信登录移除二维码依赖，改为 Android OpenSDK：新增 Capacitor 插件、`WXEntryActivity`、mobile start/complete Edge Function 流程和 Web 原生调用封装。
+- 使用项目内 JDK 21、Android SDK 36 和微信 OpenSDK `6.8.34` 完成 `assembleDebug`；登录卡片在 390×844 下显示微信登录按钮，二维码图像数量为 0。
+- 本次通过 `pnpm typecheck`、`pnpm lint`、57 项单元测试、`pnpm build` 和 `pnpm format:check`；微信 mobile start 接口实测返回公开 AppID 和签名 state。
