@@ -168,7 +168,7 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
             data-face="back"
             aria-hidden={!currentFlipped}
           >
-            <div className={styles.backContent}>
+            <div className={styles.backContent} data-scroll-region="recipe-back-content">
               <header className={styles.backHead} data-has-english-title={hasDistinctEnglishTitle}>
                 <div>
                   <h2 className={`${styles.backTitle} ${styles.goldInk}`}>{recipe.title}</h2>

@@ -111,13 +111,20 @@
 }
 
 .backContent {
+  display: flex;
+  flex-direction: column;
   padding: 4.2cqw 6.8cqw 3.33cqw;
-  overflow: hidden auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
 .backContent::-webkit-scrollbar {
-  display: none;
+  width: 0;
+  height: 0;
 }
 
 .frontContent p,
@@ -327,6 +334,7 @@
 
 .recipeGrid {
   display: grid;
+  flex: 1 0 auto;
   grid-template-columns: 0.88fr 1.12fr;
   gap: 5.07cqw;
 }
@@ -405,8 +413,9 @@
 }
 
 .backBottom {
-  position: absolute;
-  inset: auto 6.8% 4.3%;
+  position: static;
+  flex: 0 0 auto;
+  margin-top: 3.13cqw;
 }
 
 .backBottom .rule {
@@ -695,11 +704,7 @@
   }
 
   .backContent {
-    display: flex;
-    flex-direction: column;
     padding: 16px 18px 14px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 
   .backTitle {
@@ -729,7 +734,6 @@
   }
 
   .recipeGrid {
-    flex: 1;
     grid-template-columns: 1fr;
     gap: 10px;
   }

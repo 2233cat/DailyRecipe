@@ -86,4 +86,28 @@ describe("RecipeCard", () => {
       within(back).getByText("Pan-Seared Liver with Figs & Blackberries", { selector: "p" }),
     ).toBeInTheDocument();
   });
+
+  it("keeps overflow content and the footer inside the scrollable back face", () => {
+    const recipe = {
+      ...sampleRecipeCard,
+      ingredients: Array.from({ length: 18 }, (_, index) => ({
+        name: `食材 ${index + 1}`,
+        amount: `${index + 1} 份`,
+      })),
+      steps: Array.from(
+        { length: 16 },
+        (_, index) => `第 ${index + 1} 步，保持中小火并翻动食材，直到达到理想状态。`,
+      ),
+    };
+    const { container } = render(<RecipeCard recipe={recipe} defaultFlipped />);
+    const back = container.querySelector<HTMLElement>('[data-face="back"]');
+    if (!back) throw new Error("Recipe back face was not rendered");
+
+    const scrollRegion = within(back).getByText("食材 18").closest("[data-scroll-region]");
+    expect(scrollRegion).toHaveAttribute("data-scroll-region", "recipe-back-content");
+    expect(scrollRegion).toContainElement(
+      within(back).getByText(recipe.steps.at(-1) ?? "", { selector: "p" }),
+    );
+    expect(scrollRegion).toContainElement(back.querySelector("footer"));
+  });
 });
