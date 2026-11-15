@@ -55,6 +55,7 @@ describe("RecipeCard", () => {
 
     fireEvent.error(image);
     expect(image).toHaveAttribute("hidden");
+    expect(image).toHaveStyle({ display: "none" });
   });
 
   it("does not repeat the Chinese title when no English title is available", () => {

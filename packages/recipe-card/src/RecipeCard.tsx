@@ -134,6 +134,7 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
                     referrerPolicy="no-referrer"
                     onError={(event) => {
                       event.currentTarget.hidden = true;
+                      event.currentTarget.style.display = "none";
                     }}
                   />
                 ) : null}

@@ -69,6 +69,8 @@ pnpm import:recipes -- --csv "path/to/caipu_1.csv"
 pnpm exec supabase functions serve recipe-image --no-verify-jwt
 ```
 
+在 `http://localhost` 或 `http://127.0.0.1` 的本地开发页面中，Web 端会优先使用源站 HTTP 图片，避免函数服务未启动时出现空白卡面；HTTPS 和生产环境仍通过 `recipe-image` 代理加载。
+
 ## 手机微信登录
 
 Android App 通过微信 OpenSDK 直接唤起已安装的微信完成授权。Edge Function `wechat-oauth` 只负责生成签名 state、交换微信 code 并签发 Supabase 登录凭据，`WECHAT_APP_SECRET` 不得写入客户端。

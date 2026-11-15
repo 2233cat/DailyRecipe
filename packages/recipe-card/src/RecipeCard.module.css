@@ -219,6 +219,10 @@
   object-position: center;
 }
 
+.frontImageSlot img[hidden] {
+  display: none;
+}
+
 .scriptTitle {
   color: var(--cook-color-gold);
   font-family: var(--cook-font-en-hand);

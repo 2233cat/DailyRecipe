@@ -31,18 +31,50 @@ export function buildRecipeImageProxyUrl(sourceUrl: string, supabaseUrl: string)
   )}`;
 }
 
-export function getRecipeImageUrl(sourceUrl?: string) {
+type BrowserLocation = Pick<Location, "protocol" | "hostname">;
+
+interface RecipeImageUrlOptions {
+  location?: BrowserLocation;
+  development?: boolean;
+  supabaseUrl?: string;
+}
+
+function isLocalHttpDevelopment(location: BrowserLocation | undefined) {
+  if (!location || location.protocol !== "http:") return false;
+  return (
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "[::1]"
+  );
+}
+
+export function resolveRecipeImageUrl(sourceUrl?: string, options: RecipeImageUrlOptions = {}) {
   if (!sourceUrl) return undefined;
 
   try {
-    const host = new URL(sourceUrl).hostname;
-    if (!host.endsWith(".douguo.net")) return sourceUrl;
+    const target = new URL(sourceUrl);
+    if (!target.hostname.endsWith(".douguo.net")) return sourceUrl;
+
+    // The source CDN has an invalid HTTPS certificate. An HTTP page can load the
+    // original CDN over HTTP directly, which keeps local development usable
+    // without the optional Edge Function image proxy.
+    const location =
+      options.location ?? (typeof window === "undefined" ? undefined : window.location);
+    const development = options.development ?? import.meta.env.DEV;
+    if (development && isLocalHttpDevelopment(location)) {
+      target.protocol = "http:";
+      return target.toString();
+    }
   } catch {
     return sourceUrl;
   }
 
-  const config = getSupabaseConfig();
-  return config ? buildRecipeImageProxyUrl(sourceUrl, config.url) : sourceUrl;
+  const supabaseUrl = options.supabaseUrl ?? getSupabaseConfig()?.url;
+  return supabaseUrl ? buildRecipeImageProxyUrl(sourceUrl, supabaseUrl) : sourceUrl;
+}
+
+export function getRecipeImageUrl(sourceUrl?: string) {
+  return resolveRecipeImageUrl(sourceUrl);
 }
 
 export async function getSupabaseClient(): Promise<SupabaseClient> {

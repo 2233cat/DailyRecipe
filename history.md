@@ -185,3 +185,10 @@
 - 卡背页脚从绝对定位改为滚动内容的一部分，避免长食材或多步骤时被页脚覆盖；同时限制横向溢出和滚动穿透，保证触控下滑只作用于卡背内容。
 - Edge 无头模式实测 390px 视口长卡背：卡片保持 `420×560px`，可视高度 `558px`、内容高度 `1787px`，可滚动到底，计算样式为 `overflow-y: auto`、`overflow-x: hidden`、`scrollbar-width: none`。
 - 新增长食材与多步骤滚动区域单测；`pnpm typecheck`、`pnpm lint`、食谱卡 7 项单测、`pnpm build` 和 `pnpm format:check` 通过。
+
+## 2026-11-15
+
+- 定位首页图片不显示的原因：本地 `recipe-image` Edge Function 未运行并返回 `500`，浏览器以 `ERR_BLOCKED_BY_ORB` 拦截；同时食谱卡 CSS 的 `display: block` 覆盖了失败图片的 `hidden` 属性，残留浏览器破图图标。
+- 本地 `http://localhost` 或 `http://127.0.0.1` 开发页面改为直接加载 `*.douguo.net` 源站 HTTP 图片，不再依赖可选 Edge Function；HTTPS 和生产环境继续使用受限图片代理。
+- 图片加载失败时同时设置 `hidden` 与内联 `display: none`，并增加 `[hidden]` 样式兜底。
+- 新增本地直连、生产代理 URL 和失败图片隐藏回归测试；定向 14 项测试及 `pnpm typecheck` 通过。浏览器自动截图验证因执行授权被拒绝未完成。
