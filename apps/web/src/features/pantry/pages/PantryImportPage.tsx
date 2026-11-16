@@ -2,6 +2,7 @@ import type { ExpiryDateType, ExpirySource, StorageMethod } from "@cookcook/doma
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, CheckCircle2, Images, LoaderCircle, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../auth/auth-context";
 import { trackEvent } from "../../../lib/monitoring";
 import { capturePantryPhoto, isNativePlatform, pickPantryPhoto } from "../../../lib/native";
@@ -37,7 +38,9 @@ export function PantryImportPage() {
   const queryClient = useQueryClient();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, DraftItem>>({});
+  const [searchParams] = useSearchParams();
   const nativePlatform = isNativePlatform();
+  const orderSource = searchParams.get("source") === "order";
   const ingredientsQuery = useQuery({
     queryKey: ["ingredients"],
     queryFn: listIngredients,
@@ -208,7 +211,7 @@ export function PantryImportPage() {
             ) : (
               <Camera aria-hidden="true" />
             )}
-            <span>{locale === "en" ? "Choose photos" : "选择照片"}</span>
+            <span>{locale === "en" ? "Choose photos" : "选择图片 / 订单截图"}</span>
             <input
               accept="image/*"
               capture="environment"
@@ -219,6 +222,14 @@ export function PantryImportPage() {
           </label>
         )}
       </header>
+
+      <div className={styles.sourceHint} data-recommended={orderSource}>
+        <Camera aria-hidden="true" />
+        <div>
+          <strong>推荐上传电子购物订单列表截图</strong>
+          <span>也支持购物小票和全部食材照片，识别后会先进入确认页，不会直接写入库存。</span>
+        </div>
+      </div>
 
       {activeSession ? (
         <p className={styles.sessionStatus}>

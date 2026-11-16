@@ -34,6 +34,7 @@ export interface PantryLotRecord {
   ingredientId: string;
   ingredientNameZh: string;
   ingredientNameEn: string;
+  ingredientCategory: string;
   quantity: number;
   unit: string;
   storageMethod: StorageMethod;
@@ -99,7 +100,9 @@ interface PantryLotRow {
   created_at: string;
   updated_at: string;
   ingredients:
-    { name_zh: string; name_en: string } | Array<{ name_zh: string; name_en: string }> | null;
+    | { name_zh: string; name_en: string; category: string }
+    | Array<{ name_zh: string; name_en: string; category: string }>
+    | null;
 }
 
 interface PantryIngredientRow {
@@ -129,6 +132,7 @@ function mapPantryLot(row: PantryLotRow): PantryLotRecord {
     ingredientId: row.ingredient_id,
     ingredientNameZh: ingredient?.name_zh ?? "",
     ingredientNameEn: ingredient?.name_en ?? "",
+    ingredientCategory: ingredient?.category ?? "",
     quantity: Number(row.quantity),
     unit: row.unit,
     storageMethod: row.storage_method,
@@ -223,7 +227,7 @@ export async function listPantryLots(): Promise<PantryLotRecord[]> {
   const { data, error } = await client
     .from("pantry_lots")
     .select(
-      "id, ingredient_id, quantity, unit, storage_method, purchased_on, opened_on, printed_expiry_date, actual_expiry_date, expiry_source, expiry_date_type, notes, created_at, updated_at, ingredients(name_zh, name_en)",
+      "id, ingredient_id, quantity, unit, storage_method, purchased_on, opened_on, printed_expiry_date, actual_expiry_date, expiry_source, expiry_date_type, notes, created_at, updated_at, ingredients(name_zh, name_en, category)",
     )
     .order("actual_expiry_date", { ascending: true });
 

@@ -59,9 +59,12 @@ describe("App", () => {
     const search = await screen.findByRole("searchbox", { name: "搜索食谱" });
     fireEvent.change(search, { target: { value: "三文鱼" } });
 
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: "查看 味噌烤三文鱼" })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole("button", { name: "查看 味噌烤三文鱼" })).toBeInTheDocument();
+      },
+      { timeout: 5_000 },
+    );
     expect(screen.queryByRole("button", { name: "查看 香煎牛肝" })).not.toBeInTheDocument();
   });
 

@@ -91,6 +91,41 @@
   font-size: 12px;
 }
 
+.sourceHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid rgba(60, 60, 67, 0.08);
+  border-radius: 16px;
+  background: var(--cook-color-card);
+  box-shadow: 0 7px 22px rgba(0, 0, 0, 0.05);
+}
+
+.sourceHint > svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  color: #111111;
+}
+
+.sourceHint > div {
+  display: grid;
+  gap: 4px;
+}
+
+.sourceHint strong {
+  color: #1d1d1f;
+  font-size: 13px;
+}
+
+.sourceHint span {
+  color: #8e8e93;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
 .items {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
