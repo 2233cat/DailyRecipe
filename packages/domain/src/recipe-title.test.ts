@@ -28,7 +28,45 @@ describe("cleanRecipeTitle", () => {
     );
   });
 
+  it("removes trial branding, alternative names and topic-style story tails", () => {
+    expect(cleanRecipeTitle("据说藕带这样做不仅健康吃了还能变瘦")).toBe("藕带");
+    expect(cleanRecipeTitle("酒酿酱香无油煎鸡翅VS酒酿酱香无油焖鸡翅")).toBe("酒酿酱香无油煎鸡翅");
+    expect(cleanRecipeTitle("黑椒西葫芦-格兰仕“百变金刚”立式电烤箱试用")).toBe("黑椒西葫芦");
+    expect(cleanRecipeTitle("养颜快手木瓜椰奶冻 减肥小伙伴也能大口吃甜品")).toBe("木瓜椰奶冻");
+    expect(cleanRecipeTitle("「海贼王料理」8人鱼咖啡馆の裙带菜布丁")).toBe("裙带菜布丁");
+    expect(cleanRecipeTitle("橄露Gallo经典特级初榨橄榄油试用之红烧素什锦")).toBe("红烧素什锦");
+    expect(cleanRecipeTitle("黑暗料理之老干妈意大利面")).toBe("老干妈意大利面");
+    expect(cleanRecipeTitle("大喜大牛肉粉试用之酱牛肉")).toBe("酱牛肉");
+    expect(cleanRecipeTitle("叉烧-我们都是食肉兽")).toBe("叉烧");
+    expect(cleanRecipeTitle("春之味《腌笃鲜》")).toBe("腌笃鲜");
+    expect(cleanRecipeTitle("鱼米之乡")).toBe("鱼米之乡");
+    expect(cleanRecipeTitle("甜品之一椰浆西米露")).toBe("椰浆西米露");
+    expect(cleanRecipeTitle("微波炉版炸鸡翅根")).toBe("炸鸡翅根");
+    expect(cleanRecipeTitle("蜜汁 排骨")).toBe("蜜汁排骨");
+    expect(cleanRecipeTitle("番茄炒蛋居家必备")).toBe("番茄炒蛋");
+    expect(cleanRecipeTitle("早餐 - 香蕉三明治")).toBe("香蕉三明治");
+    expect(cleanRecipeTitle("宝宝辅食系列之葱油花卷")).toBe("葱油花卷");
+    expect(cleanRecipeTitle("糖酥肉の瑴妈私家")).toBe("糖酥肉");
+    expect(cleanRecipeTitle("盐橙−据说是止咳小偏方")).toBe("盐橙");
+    expect(cleanRecipeTitle("菁选酱油试用之宫保鸡丁")).toBe("宫保鸡丁");
+    expect(cleanRecipeTitle("抹茶小方 VS 咖啡小方")).toBe("抹茶小方");
+    expect(cleanRecipeTitle("变身咖啡大师之卡布奇诺")).toBe("卡布奇诺");
+    expect(cleanRecipeTitle("凉拌田七")).toBe("凉拌田七");
+    expect(cleanRecipeTitle("二月二")).toBe("二月二");
+    expect(cleanRecipeTitle("糖醋排骨做法一")).toBe("糖醋排骨");
+    expect(cleanRecipeTitle("完美蒸水蛋的独门秘籍")).toBe("蒸水蛋");
+    expect(cleanRecipeTitle("糖醋排骨公布全部秘籍")).toBe("糖醋排骨");
+    expect(cleanRecipeTitle("附烤鸡翅秘籍")).toBe("烤鸡翅");
+    expect(cleanRecipeTitle("附加豌豆凉粉的")).toBe("豌豆凉粉");
+    expect(cleanRecipeTitle("附如何炖出一锅鲜美鸡汤")).toBe("鸡汤");
+    expect(cleanRecipeTitle("附手指饼干制作方法")).toBe("手指饼干");
+    expect(cleanRecipeTitle("最最最喜欢的")).toBe("最最最喜欢的");
+    expect(cleanRecipeTitle("烤羊腿自己瞎玩的")).toBe("烤羊腿");
+    expect(cleanRecipeTitle("章鱼小丸子简单的")).toBe("章鱼小丸子");
+  });
+
   it("leaves a plain dish name unchanged", () => {
     expect(cleanRecipeTitle("香煎牛肝")).toBe("香煎牛肝");
+    expect(cleanRecipeTitle("Pan-Seared Liver")).toBe("Pan-Seared Liver");
   });
 });

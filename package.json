@@ -16,6 +16,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "supabase:functions": "node scripts/serve-functions.mjs",
     "import:recipes": "node scripts/import-recipes.mjs",
+    "clean:translations": "node scripts/clean-recipe-translations.mjs",
     "supabase:dispatch": "supabase functions invoke dispatch-reminders",
     "scheduler": "pnpm --filter @cookcook/scheduler start",
     "test:watch": "vitest",

@@ -61,6 +61,15 @@ pnpm import:recipes -- --csv "path/to/caipu_1.csv"
 
 本地导入默认连接 `http://127.0.0.1:54321` 并使用本地服务角色密钥。导入远程环境时必须设置 `SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY`，服务角色密钥不能写入任何 `VITE_` 变量。当前 `b95dc-main` 数据标记为 `unverified-user-provided-dataset`，正式发布前仍需完成内容来源与授权审核。
 
+已导入的 `recipe_translations` 内容可以重复清洗。命令默认只做 dry-run：
+
+```bash
+pnpm clean:translations
+pnpm clean:translations -- --apply
+```
+
+清洗重点是中文 `title` 和 `step_lines`：移除试用品牌、营销文案、备选菜名、成品图旁白、个人评价和多余语气词，同时保留食材、用量、温度、时长、操作与安全提示。远程数据库继续使用 `SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY`；更新通过仅授予 `service_role` 的 RPC 批量执行。
+
 公开菜谱通过匿名 RLS 策略读取，不需要登录。主页卡组每次请求 `20` 条，滑到窗口末尾时预取下一页并保留最近 `60` 条；`/recipes` 每次请求 `24` 条，使用无限滚动和固定行高虚拟列表。搜索与菜名、食材、标签、菜系、种类、时长、难度筛选均在服务端执行，搜索输入防抖 `250ms`。
 
 数据集图片源站证书与 HTTPS 域名不匹配，项目通过 `recipe-image` Edge Function 代理 `*.douguo.net` 图片，并限制重定向、内容类型和最大体积。本地需要单独启动函数服务：
