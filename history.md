@@ -192,3 +192,12 @@
 - 本地 `http://localhost` 或 `http://127.0.0.1` 开发页面改为直接加载 `*.douguo.net` 源站 HTTP 图片，不再依赖可选 Edge Function；HTTPS 和生产环境继续使用受限图片代理。
 - 图片加载失败时同时设置 `hidden` 与内联 `display: none`，并增加 `[hidden]` 样式兜底。
 - 新增本地直连、生产代理 URL 和失败图片隐藏回归测试；定向 14 项测试及 `pnpm typecheck` 通过。浏览器自动截图验证因执行授权被拒绝未完成。
+
+## 2026-11-17
+
+- 菜谱页右上角新增“添加”入口，支持粘贴小红书或 `xhslink.com` 链接，并从公开笔记中识别新食谱。
+- 新增 `import-xiaohongshu-recipe` Edge Function：校验小红书域名、跟随受限短链、读取页面元数据和正文，通过 DeepSeek 输出结构化食谱 JSON；没有识别到完整食材与步骤时拒绝写入。
+- 新增 `create_imported_recipe` 数据库函数，原子写入私人菜谱、中文翻译、食材和步骤，保留原帖链接、署名及 `user-provided-private-import` 许可标记。
+- 公开菜谱搜索 RPC 扩展为“公开菜谱 + 当前用户私人菜谱”；导入菜谱使用 `A-XHS` 编号前缀，确保出现在本人食谱列表前部，其他用户不可见。
+- 食谱列表复用主页的 `recipe-favorites` 查询键，已收藏食谱显示实心爱心符号。
+- 新增前端导入 Sheet、登录态拦截、URL 校验和食谱页交互测试；新增双用户 Supabase 集成测试，验证私人导入食谱只对本人可见。

@@ -158,23 +158,21 @@ describe("Supabase RLS", () => {
   it("reads the seeded recipe catalog and persists favorites per user", async () => {
     if (!userA || !userB) throw new Error("Test users were not created");
 
-    const { data: recipes, error: recipeError } = (await userA)
-      ? await userAClient
-          .from("recipes")
-          .select(
-            "id, number, recipe_translations(locale, title), recipe_ingredients(id, name), recipe_steps(id, instruction)",
-          )
-          .eq("status", "published")
-          .order("number")
-      : { data: null, error: new Error("Missing user A") };
+    const { data: seededRecipe, error: recipeError } = await userAClient
+      .from("recipes")
+      .select(
+        "id, number, recipe_translations(locale, title), recipe_ingredients(id, name), recipe_steps(id, instruction)",
+      )
+      .eq("id", "30000000-0000-4000-8000-000000000001")
+      .single();
 
     expect(recipeError).toBeNull();
-    expect(recipes).toHaveLength(5);
-    expect(recipes?.[0]?.recipe_translations).toHaveLength(2);
-    expect(recipes?.[0]?.recipe_ingredients.length).toBeGreaterThan(0);
-    expect(recipes?.[0]?.recipe_steps.length).toBeGreaterThan(0);
+    expect(seededRecipe).not.toBeNull();
+    expect(seededRecipe.recipe_translations).toHaveLength(2);
+    expect(seededRecipe.recipe_ingredients.length).toBeGreaterThan(0);
+    expect(seededRecipe.recipe_steps.length).toBeGreaterThan(0);
 
-    const recipeId = recipes![0]!.id;
+    const recipeId = seededRecipe.id;
     const { error: favoriteError } = await userAClient.from("user_recipe_states").upsert(
       {
         user_id: userA.id,
@@ -198,6 +196,54 @@ describe("Supabase RLS", () => {
       .eq("recipe_id", recipeId);
     expect(userBFavoriteError).toBeNull();
     expect(userBFavorites).toEqual([]);
+  });
+
+  it("creates a private imported recipe and returns it only to its owner", async () => {
+    if (!userA) throw new Error("Test user A was not created");
+
+    const title = `小红书集成食谱-${crypto.randomUUID().slice(0, 8)}`;
+    const { data: recipeId, error: importError } = await userAClient.rpc("create_imported_recipe", {
+      p_payload: {
+        title,
+        subtitle: "集成测试",
+        description: "从小红书链接导入的私人食谱。",
+        tags: ["小红书", "私人食谱"],
+        timeMinutes: 25,
+        servings: 2,
+        cuisine: "中餐",
+        dishType: "主菜",
+        difficulty: "easy",
+        sourceUrl: "https://www.xiaohongshu.com/explore/integration",
+        attribution: "小红书用户笔记",
+        ingredients: [
+          { name: "茄子", amount: "2 根" },
+          { name: "蒜末", amount: "1 勺" },
+        ],
+        steps: ["茄子切段。", "炒香蒜末后加入茄子。"],
+      },
+    });
+    expect(importError).toBeNull();
+    expect(recipeId).toEqual(expect.any(String));
+
+    const ownerResult = await userAClient.rpc("search_recipe_catalog", {
+      p_search: title,
+      p_limit: 10,
+    });
+    expect(ownerResult.error).toBeNull();
+    const ownerPage = ownerResult.data as {
+      items: Array<{ id: string; recipe_ingredients: unknown[]; recipe_steps: unknown[] }>;
+    };
+    expect(ownerPage.items).toHaveLength(1);
+    expect(ownerPage.items[0]?.id).toBe(recipeId);
+    expect(ownerPage.items[0]?.recipe_ingredients).toHaveLength(2);
+    expect(ownerPage.items[0]?.recipe_steps).toHaveLength(2);
+
+    const otherUserResult = await userBClient.rpc("search_recipe_catalog", {
+      p_search: title,
+      p_limit: 10,
+    });
+    expect(otherUserResult.error).toBeNull();
+    expect((otherUserResult.data as { items: unknown[] }).items).toEqual([]);
   });
 
   it("recommends a recipe from confirmed pantry lots", async () => {

@@ -1,9 +1,16 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { ArrowUpRight, LoaderCircle, Search, Utensils } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowUpRight, Heart, LoaderCircle, Plus, Search, Utensils } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../auth/auth-context";
+import { trackEvent } from "../../../lib/monitoring";
 import { useDebouncedValue } from "../../../lib/use-debounced-value";
-import { queryRecipeCatalog } from "../api/recipe-repository";
+import {
+  listFavoriteRecipeIds,
+  queryRecipeCatalog,
+  type ImportedRecipeResult,
+} from "../api/recipe-repository";
+import { RecipeImportSheet } from "../components/RecipeImportSheet";
 import { useCatalogStore } from "../model/catalog-store";
 import styles from "./RecipesPage.module.css";
 
@@ -50,9 +57,22 @@ function useVisibleRowRange(count: number) {
 
 export function RecipesPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { configured, user } = useAuth();
   const locale = useCatalogStore((state) => state.locale);
   const [query, setQuery] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
   const debouncedQuery = useDebouncedValue(query.trim(), 250);
+  const favoriteQueryKey = useMemo(
+    () => ["recipe-favorites", user?.id ?? "guest"] as const,
+    [user?.id],
+  );
+  const favoritesQuery = useQuery({
+    queryKey: favoriteQueryKey,
+    queryFn: listFavoriteRecipeIds,
+    enabled: configured && Boolean(user),
+  });
+  const favoriteIds = useMemo(() => new Set(favoritesQuery.data ?? []), [favoritesQuery.data]);
   const recipesQuery = useInfiniteQuery({
     queryKey: ["recipe-catalog-list", locale, debouncedQuery],
     queryFn: ({ pageParam }) =>
@@ -90,11 +110,34 @@ export function RecipesPage() {
     return () => window.removeEventListener("scroll", loadNearBottom);
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
+  const handleImported = useCallback(
+    ({ recipeId }: ImportedRecipeResult) => {
+      setImportOpen(false);
+      trackEvent("xiaohongshu_recipe_imported", { recipeId });
+      void queryClient.invalidateQueries({ queryKey: ["recipe-catalog-list"] });
+      void queryClient.invalidateQueries({ queryKey: ["recipe-catalog"] });
+      navigate(`/recipes/${recipeId}`);
+    },
+    [navigate, queryClient],
+  );
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <p>CookCook · Recipes</p>
-        <h1>{locale === "en" ? "All recipes" : "菜谱"}</h1>
+        <div>
+          <p>CookCook · Recipes</p>
+          <h1>{locale === "en" ? "All recipes" : "菜谱"}</h1>
+        </div>
+        <button
+          className={styles.addButton}
+          type="button"
+          aria-haspopup="dialog"
+          aria-label="添加小红书食谱"
+          onClick={() => setImportOpen(true)}
+        >
+          <Plus aria-hidden="true" />
+          <span>添加</span>
+        </button>
       </header>
 
       <label className={styles.search}>
@@ -130,6 +173,7 @@ export function RecipesPage() {
           >
             {visibleItems.map((item, offset) => {
               const index = range.start + offset;
+              const isFavorite = favoriteIds.has(item.id);
               return (
                 <div
                   className={styles.virtualItem}
@@ -154,6 +198,7 @@ export function RecipesPage() {
                           referrerPolicy="no-referrer"
                           onError={(event) => {
                             event.currentTarget.hidden = true;
+                            event.currentTarget.style.display = "none";
                           }}
                         />
                       ) : null}
@@ -165,7 +210,14 @@ export function RecipesPage() {
                         {item.card.tags.slice(0, 2).join(" · ")} · {item.card.time}
                       </span>
                     </span>
-                    <ArrowUpRight aria-hidden="true" />
+                    <span className={styles.cardActions}>
+                      {isFavorite ? (
+                        <span className={styles.favoriteMark} role="img" aria-label="已收藏">
+                          <Heart aria-hidden="true" />
+                        </span>
+                      ) : null}
+                      <ArrowUpRight aria-hidden="true" />
+                    </span>
                   </button>
                 </div>
               );
@@ -180,6 +232,12 @@ export function RecipesPage() {
           </p>
         ) : null}
       </section>
+
+      <RecipeImportSheet
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImported={handleImported}
+      />
     </div>
   );
 }

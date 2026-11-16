@@ -429,3 +429,7 @@ verify_jwt = false
 [functions.recipe-image]
 enabled = true
 verify_jwt = false
+
+[functions.import-xiaohongshu-recipe]
+enabled = true
+verify_jwt = true

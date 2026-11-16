@@ -71,6 +71,16 @@ pnpm exec supabase functions serve recipe-image --no-verify-jwt
 
 在 `http://localhost` 或 `http://127.0.0.1` 的本地开发页面中，Web 端会优先使用源站 HTTP 图片，避免函数服务未启动时出现空白卡面；HTTPS 和生产环境仍通过 `recipe-image` 代理加载。
 
+## 小红书食谱录入
+
+菜谱页右上角“添加”入口支持粘贴小红书或 `xhslink.com` 笔记链接。`import-xiaohongshu-recipe` Edge Function 会读取公开笔记内容，通过 DeepSeek 提取菜名、食材和步骤，并原子写入当前用户的私人食谱；原始链接与署名会保留，不会自动公开。
+
+本地使用前需要启动 Supabase Edge Functions：
+
+```bash
+pnpm supabase:functions
+```
+
 ## 手机微信登录
 
 Android App 通过微信 OpenSDK 直接唤起已安装的微信完成授权。Edge Function `wechat-oauth` 只负责生成签名 state、交换微信 code 并签发 Supabase 登录凭据，`WECHAT_APP_SECRET` 不得写入客户端。

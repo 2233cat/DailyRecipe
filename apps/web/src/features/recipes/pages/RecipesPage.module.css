@@ -3,6 +3,13 @@
   margin: 0 auto;
 }
 
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .header p {
   margin: 0 0 8px;
   color: var(--cook-color-text-muted);
@@ -16,6 +23,35 @@
   font-size: clamp(34px, 9vw, 48px);
   font-weight: 300;
   line-height: 1;
+}
+
+.addButton {
+  min-height: 44px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.13);
+}
+
+.addButton svg {
+  width: 17px;
+  height: 17px;
+}
+
+.addButton:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 3px;
 }
 
 .search {
@@ -100,6 +136,10 @@
   object-fit: cover;
 }
 
+.thumbnail img[hidden] {
+  display: none;
+}
+
 .content {
   min-width: 0;
   display: grid;
@@ -121,10 +161,29 @@
   white-space: nowrap;
 }
 
-.card > svg {
+.cardActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--cook-color-text-muted);
+}
+
+.cardActions > svg {
   width: 18px;
   height: 18px;
   color: var(--cook-color-text-muted);
+}
+
+.favoriteMark {
+  display: grid;
+  place-items: center;
+  color: #111111;
+}
+
+.favoriteMark svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
 }
 
 .card:focus-visible {

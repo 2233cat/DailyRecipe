@@ -223,3 +223,63 @@ export async function setRecipeFavorite(recipeId: string, favorite: boolean): Pr
 
   if (error) throw error;
 }
+
+export function isXiaohongshuRecipeUrl(value: string) {
+  try {
+    const url = new URL(value.trim());
+    const host = url.hostname.toLowerCase();
+    return (
+      ["http:", "https:"].includes(url.protocol) &&
+      (host === "xiaohongshu.com" ||
+        host.endsWith(".xiaohongshu.com") ||
+        host === "xhslink.com" ||
+        host.endsWith(".xhslink.com"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+export interface ImportedRecipeResult {
+  recipeId: string;
+  title: string;
+}
+
+export async function importRecipeFromXiaohongshu(
+  sourceUrl: string,
+): Promise<ImportedRecipeResult> {
+  if (!isXiaohongshuRecipeUrl(sourceUrl)) {
+    throw new Error("请粘贴有效的小红书或 xhslink.com 链接。");
+  }
+
+  const client = await getAuthenticatedClient();
+  if (!client) throw new Error("请先登录后再添加食谱。");
+
+  const { data, error } = await client.functions.invoke("import-xiaohongshu-recipe", {
+    body: { url: sourceUrl.trim() },
+  });
+
+  if (error) {
+    let message = error.message;
+    const context = "context" in error ? error.context : null;
+    if (context instanceof Response) {
+      try {
+        const payload = (await context.clone().json()) as { error?: string };
+        if (payload.error) message = payload.error;
+      } catch {
+        // Keep the FunctionsHttpError message when the response body is not JSON.
+      }
+    }
+    throw new Error(message);
+  }
+
+  const result = data as Partial<ImportedRecipeResult> & { error?: string };
+  if (result?.error) throw new Error(result.error);
+  if (typeof result?.recipeId !== "string") {
+    throw new Error("食谱识别完成，但没有返回新食谱。");
+  }
+  return {
+    recipeId: result.recipeId,
+    title: typeof result.title === "string" ? result.title : "新食谱",
+  };
+}
