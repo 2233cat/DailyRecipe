@@ -120,4 +120,14 @@ describe("cleanRecipeStepLines", () => {
       ]),
     ).toEqual(["把鸡翅放入烤箱烤20分钟。", "请使用中火加热。"]);
   });
+
+  it("removes promotional sentences and English filler endings", () => {
+    expect(
+      cleanRecipeStepLines([
+        "但是这个比较有技巧so这是叫手残党的帖子。所以取一个保鲜袋。",
+        "只要你关注公众号就会有更多食谱。",
+        "倒入牛奶蒸10分钟就OK啦 so easy。",
+      ]),
+    ).toEqual(["取一个保鲜袋。", "倒入牛奶蒸10分钟。"]);
+  });
 });
