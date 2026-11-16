@@ -5,6 +5,7 @@ import styles from "./MobileTabBar.module.css";
 
 export function MobileTabBar() {
   const locale = useCatalogStore((state) => state.locale);
+  const pinnedCount = useCatalogStore((state) => state.pinnedRecipeIds.length);
   const items = [
     { to: "/", label: locale === "en" ? "Home" : "首页", icon: House, end: true },
     {
@@ -18,13 +19,18 @@ export function MobileTabBar() {
       icon: BookOpen,
       featured: true,
     },
-    { to: "/menu", label: locale === "en" ? "Menu" : "菜单", icon: Pin },
+    {
+      to: "/menu",
+      label: locale === "en" ? "Menu" : "菜单",
+      icon: Pin,
+      badge: pinnedCount,
+    },
     { to: "/settings", label: locale === "en" ? "Me" : "我的", icon: Settings },
   ];
 
   return (
     <nav className={styles.tabBar} aria-label={locale === "en" ? "Mobile navigation" : "移动导航"}>
-      {items.map(({ to, label, icon: Icon, end, featured }) => (
+      {items.map(({ to, label, icon: Icon, end, featured, badge }) => (
         <NavLink
           key={to}
           className={({ isActive }) =>
@@ -38,6 +44,16 @@ export function MobileTabBar() {
         >
           <span className={styles.icon}>
             <Icon aria-hidden="true" />
+            {badge ? (
+              <span
+                className={styles.badge}
+                aria-hidden="true"
+                data-testid="menu-pin-badge"
+                key={badge}
+              >
+                {badge}
+              </span>
+            ) : null}
           </span>
           <span className={styles.label}>{label}</span>
         </NavLink>

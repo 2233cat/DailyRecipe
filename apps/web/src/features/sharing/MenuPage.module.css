@@ -80,3 +80,130 @@
   border-color: rgba(60, 60, 67, 0.08);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
 }
+
+.menuPanel {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 14px;
+  border: 1px solid rgba(60, 60, 67, 0.08);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+}
+
+.names {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.names::-webkit-scrollbar {
+  display: none;
+}
+
+.names button {
+  min-height: 34px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid rgba(60, 60, 67, 0.12);
+  border-radius: 999px;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.names button span {
+  color: #8e8e93;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.actions button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid #111111;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions button + button {
+  background: #ffffff;
+  color: #111111;
+}
+
+.actions button:disabled {
+  cursor: wait;
+  opacity: 0.42;
+}
+
+.actions svg {
+  width: 16px;
+  height: 16px;
+}
+
+.names button:focus-visible,
+.actions button:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.cardList {
+  display: grid;
+  gap: 18px;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+}
+
+.cardItem {
+  scroll-margin-block: 24px;
+}
+
+.loading {
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #8e8e93;
+  font-size: 12px;
+}
+
+.loading svg {
+  width: 16px;
+  height: 16px;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 360px) {
+  .actions button {
+    flex: 1;
+    padding-inline: 10px;
+  }
+}

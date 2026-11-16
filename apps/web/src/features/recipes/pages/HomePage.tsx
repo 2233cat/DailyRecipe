@@ -13,12 +13,10 @@ import { getCurrentUserProfile } from "../../../auth/profile-repository";
 import { trackEvent } from "../../../lib/monitoring";
 import { useDebouncedValue } from "../../../lib/use-debounced-value";
 import { listPantryIngredients } from "../../pantry/api/pantry-repository";
-import { PinnedTray } from "../../sharing/PinnedTray";
 import { RecommendationMenu } from "../../recommendations/RecommendationMenu";
 import { recommendFromPantry, recommendRandom } from "../../recommendations/model/recommendation";
 import {
   listFavoriteRecipeIds,
-  listRecipesByIds,
   queryRecipeCatalog,
   setRecipeFavorite,
   type RecipeCatalogPage,
@@ -124,12 +122,6 @@ export function HomePage() {
     queryFn: getCurrentUserProfile,
     enabled: configured && Boolean(user),
   });
-  const pinnedQuery = useQuery({
-    queryKey: ["pinned-recipes", locale, pinnedRecipeIds],
-    queryFn: () => listRecipesByIds(pinnedRecipeIds, locale),
-    enabled: pinnedRecipeIds.length > 0,
-    staleTime: 60_000,
-  });
   const displayName =
     profileQuery.data?.displayName ??
     (typeof user?.user_metadata?.display_name === "string"
@@ -184,7 +176,6 @@ export function HomePage() {
     () => recipesQuery.data?.pages.flatMap((page) => page.items) ?? [],
     [recipesQuery.data?.pages],
   );
-  const pinnedItems = useMemo(() => pinnedQuery.data ?? [], [pinnedQuery.data]);
 
   useEffect(() => {
     if (
@@ -371,8 +362,6 @@ export function HomePage() {
           </select>
         </label>
       </div>
-
-      <PinnedTray items={pinnedItems} />
 
       {recommendationNotice ? (
         <p className={styles.recommendationNotice} role="status">
