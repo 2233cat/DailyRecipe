@@ -481,7 +481,11 @@ export function PantryPage() {
                           <div className={styles.lotMeta}>
                             <span>{storageLabel(lot.storageMethod)}</span>
                             <span>{lot.actualExpiryDate}</span>
-                            <button type="button" onClick={() => openEdit(lot)}>
+                            <button
+                              type="button"
+                              aria-label={`调整 ${lotName(lot)}`}
+                              onClick={() => openEdit(lot)}
+                            >
                               <Pencil aria-hidden="true" />
                               调整
                             </button>
