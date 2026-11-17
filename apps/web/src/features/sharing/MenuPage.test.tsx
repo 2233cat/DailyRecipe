@@ -55,17 +55,31 @@ describe("MenuPage", () => {
     renderMenuPage();
 
     const panel = await screen.findByRole("region", { name: "已选菜单" });
-    expect(await within(panel).findByRole("button", { name: /香煎牛肝/ })).toBeInTheDocument();
+    expect(
+      await within(panel).findByRole("button", { name: `定位到 ${recipe.card.title}` }),
+    ).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: "购买食材" })).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: "分享" })).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByText(recipe.card.title).length).toBeGreaterThan(1));
+  });
+
+  it("removes a recipe from the pinned menu with its name-row close button", async () => {
+    renderMenuPage();
+
+    const panel = await screen.findByRole("region", { name: "已选菜单" });
+    fireEvent.click(
+      await within(panel).findByRole("button", { name: `从菜单移除 ${recipe.card.title}` }),
+    );
+
+    expect(useCatalogStore.getState().pinnedRecipeIds).toEqual([]);
+    expect(await screen.findByText("还没有选中菜谱")).toBeInTheDocument();
   });
 
   it("opens the shopping list and share sheets from the menu actions", async () => {
     renderMenuPage();
 
     const panel = await screen.findByRole("region", { name: "已选菜单" });
-    await within(panel).findByRole("button", { name: /香煎牛肝/ });
+    await within(panel).findByRole("button", { name: `定位到 ${recipe.card.title}` });
     fireEvent.click(within(panel).getByRole("button", { name: "购买食材" }));
     expect(
       await screen.findByRole("dialog", { name: "采购清单" }, { timeout: 6000 }),

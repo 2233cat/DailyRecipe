@@ -401,6 +401,22 @@
   list-style: none;
 }
 
+.stepsViewport {
+  max-height: clamp(124px, 36cqw, 250px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.stepsViewport::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
 .steps li {
   display: grid;
   grid-template-columns: 3.47cqw 1fr;

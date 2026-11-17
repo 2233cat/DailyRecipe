@@ -1,6 +1,6 @@
 import { RecipeCard } from "@cookcook/recipe-card";
 import { useQuery } from "@tanstack/react-query";
-import { LoaderCircle, Pin, Share2, ShoppingBasket } from "lucide-react";
+import { LoaderCircle, Pin, Share2, ShoppingBasket, X } from "lucide-react";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { trackEvent } from "../../lib/monitoring";
@@ -18,6 +18,7 @@ const ShoppingListModal = lazy(() =>
 export function MenuPage() {
   const locale = useCatalogStore((state) => state.locale);
   const pinnedRecipeIds = useCatalogStore((state) => state.pinnedRecipeIds);
+  const removePinnedRecipe = useCatalogStore((state) => state.removePinnedRecipe);
   const [shareOpen, setShareOpen] = useState(false);
   const [shoppingOpen, setShoppingOpen] = useState(false);
   const recipesQuery = useQuery({
@@ -68,18 +69,29 @@ export function MenuPage() {
       >
         <div className={styles.names}>
           {pinnedItems.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() =>
-                document
-                  .getElementById(`menu-card-${item.id}`)
-                  ?.scrollIntoView({ behavior: "smooth", block: "center" })
-              }
-            >
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              {item.card.title}
-            </button>
+            <span className={styles.nameChip} key={item.id}>
+              <button
+                className={styles.nameButton}
+                type="button"
+                aria-label={`定位到 ${item.card.title}`}
+                onClick={() =>
+                  document
+                    .getElementById(`menu-card-${item.id}`)
+                    ?.scrollIntoView({ behavior: "smooth", block: "center" })
+                }
+              >
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                {item.card.title}
+              </button>
+              <button
+                className={styles.removeName}
+                type="button"
+                aria-label={`从菜单移除 ${item.card.title}`}
+                onClick={() => removePinnedRecipe(item.id)}
+              >
+                <X aria-hidden="true" />
+              </button>
+            </span>
           ))}
         </div>
 

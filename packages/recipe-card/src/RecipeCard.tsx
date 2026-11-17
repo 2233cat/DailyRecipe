@@ -201,16 +201,18 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
                     <span className={styles.labelCn}>做法</span>
                     <span>Method</span>
                   </h3>
-                  <ol className={styles.steps}>
-                    {recipe.steps.map((step, index) => (
-                      <li key={step}>
-                        <span className={styles.stepNumber}>
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <p>{step}</p>
-                      </li>
-                    ))}
-                  </ol>
+                  <div className={styles.stepsViewport} data-scroll-region="recipe-back-steps">
+                    <ol className={styles.steps}>
+                      {recipe.steps.map((step, index) => (
+                        <li key={step}>
+                          <span className={styles.stepNumber}>
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <p>{step}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 </section>
               </div>
               <footer className={styles.backBottom}>

@@ -106,7 +106,12 @@ describe("RecipeCard", () => {
 
     const scrollRegion = within(back).getByText("食材 18").closest("[data-scroll-region]");
     expect(scrollRegion).toHaveAttribute("data-scroll-region", "recipe-back-content");
+    const stepsRegion = back.querySelector('[data-scroll-region="recipe-back-steps"]');
+    expect(stepsRegion).toBeInTheDocument();
     expect(scrollRegion).toContainElement(
+      within(back).getByText(recipe.steps.at(-1) ?? "", { selector: "p" }),
+    );
+    expect(stepsRegion).toContainElement(
       within(back).getByText(recipe.steps.at(-1) ?? "", { selector: "p" }),
     );
     expect(scrollRegion).toContainElement(back.querySelector("footer"));
