@@ -7,6 +7,8 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
+  type TouchEvent,
+  type WheelEvent,
 } from "react";
 import type { RecipeCardContent } from "@cookcook/domain";
 import styles from "./RecipeCard.module.css";
@@ -51,6 +53,9 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
 ) {
   const [internalFlipped, setInternalFlipped] = useState(defaultFlipped);
   const rootRef = useRef<HTMLDivElement>(null);
+  const backContentRef = useRef<HTMLDivElement>(null);
+  const touchStartY = useRef<number | null>(null);
+  const didTouchScroll = useRef(false);
   const isControlled = flipped !== undefined;
   const currentFlipped = isControlled ? flipped : internalFlipped;
 
@@ -75,6 +80,10 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     onClick?.(event);
     if (!interactive || event.defaultPrevented || hasTextSelection()) return;
+    if (didTouchScroll.current) {
+      didTouchScroll.current = false;
+      return;
+    }
     flip();
   };
 
@@ -97,6 +106,36 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
     .join(" ");
   const hasDistinctEnglishTitle =
     recipe.englishTitle.trim().length > 0 && recipe.englishTitle.trim() !== recipe.title.trim();
+
+  const handleBackWheel = (event: WheelEvent<HTMLDivElement>) => {
+    const scroller = backContentRef.current;
+    if (!currentFlipped || !scroller || event.deltaY === 0 || event.ctrlKey) return;
+
+    const maxScrollTop = scroller.scrollHeight - scroller.clientHeight;
+    if (maxScrollTop <= 0) return;
+    const deltaMultiplier =
+      event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroller.clientHeight : 1;
+    const nextScrollTop = Math.max(
+      0,
+      Math.min(maxScrollTop, scroller.scrollTop + event.deltaY * deltaMultiplier),
+    );
+    if (nextScrollTop === scroller.scrollTop) return;
+
+    event.preventDefault();
+    scroller.scrollTop = nextScrollTop;
+  };
+
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    touchStartY.current = event.touches[0]?.clientY ?? null;
+    didTouchScroll.current = false;
+  };
+
+  const handleTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    const startY = touchStartY.current;
+    const currentY = event.touches[0]?.clientY;
+    if (startY === null || currentY === undefined) return;
+    if (Math.abs(currentY - startY) > 6) didTouchScroll.current = true;
+  };
 
   return (
     <div
@@ -169,7 +208,17 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
             data-face="back"
             aria-hidden={!currentFlipped}
           >
-            <div className={styles.backContent} data-scroll-region="recipe-back-content">
+            <div
+              className={styles.backContent}
+              data-scroll-region="recipe-back-content"
+              ref={backContentRef}
+              onWheel={handleBackWheel}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchCancel={() => {
+                touchStartY.current = null;
+              }}
+            >
               <header className={styles.backHead} data-has-english-title={hasDistinctEnglishTitle}>
                 <div>
                   <h2 className={`${styles.backTitle} ${styles.goldInk}`}>{recipe.title}</h2>
@@ -201,18 +250,16 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
                     <span className={styles.labelCn}>做法</span>
                     <span>Method</span>
                   </h3>
-                  <div className={styles.stepsViewport} data-scroll-region="recipe-back-steps">
-                    <ol className={styles.steps}>
-                      {recipe.steps.map((step, index) => (
-                        <li key={step}>
-                          <span className={styles.stepNumber}>
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <p>{step}</p>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
+                  <ol className={styles.steps}>
+                    {recipe.steps.map((step, index) => (
+                      <li key={step}>
+                        <span className={styles.stepNumber}>
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <p>{step}</p>
+                      </li>
+                    ))}
+                  </ol>
                 </section>
               </div>
               <footer className={styles.backBottom}>

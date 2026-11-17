@@ -111,12 +111,14 @@
 }
 
 .backContent {
+  min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 4.2cqw 6.8cqw 3.33cqw;
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: auto;
+  touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -399,22 +401,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.stepsViewport {
-  max-height: clamp(124px, 36cqw, 250px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.stepsViewport::-webkit-scrollbar {
-  width: 0;
-  height: 0;
 }
 
 .steps li {

@@ -106,14 +106,28 @@ describe("RecipeCard", () => {
 
     const scrollRegion = within(back).getByText("食材 18").closest("[data-scroll-region]");
     expect(scrollRegion).toHaveAttribute("data-scroll-region", "recipe-back-content");
-    const stepsRegion = back.querySelector('[data-scroll-region="recipe-back-steps"]');
-    expect(stepsRegion).toBeInTheDocument();
     expect(scrollRegion).toContainElement(
       within(back).getByText(recipe.steps.at(-1) ?? "", { selector: "p" }),
     );
-    expect(stepsRegion).toContainElement(
-      within(back).getByText(recipe.steps.at(-1) ?? "", { selector: "p" }),
-    );
     expect(scrollRegion).toContainElement(back.querySelector("footer"));
+  });
+
+  it("scrolls the back face with a wheel and does not flip after a touch scroll", () => {
+    const { container } = render(<RecipeCard recipe={sampleRecipeCard} defaultFlipped />);
+    const card = screen.getByRole("button", { name: /香煎牛肝/ });
+    const backContent = container.querySelector<HTMLElement>(
+      '[data-scroll-region="recipe-back-content"]',
+    );
+    if (!backContent) throw new Error("Recipe back scroll region was not rendered");
+
+    Object.defineProperty(backContent, "scrollHeight", { configurable: true, value: 900 });
+    Object.defineProperty(backContent, "clientHeight", { configurable: true, value: 400 });
+    fireEvent.wheel(backContent, { deltaY: 120 });
+    expect(backContent.scrollTop).toBe(120);
+
+    fireEvent.touchStart(backContent, { touches: [{ clientY: 220 }] });
+    fireEvent.touchMove(backContent, { touches: [{ clientY: 160 }] });
+    fireEvent.click(card);
+    expect(card).toHaveAttribute("data-flipped", "true");
   });
 });
