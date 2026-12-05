@@ -72,6 +72,15 @@ pnpm clean:translations -- --apply
 
 清洗重点是中文 `title` 和 `step_lines`：移除试用品牌、营销文案、备选菜名、成品图旁白、个人评价和多余语气词，同时保留食材、用量、温度、时长、操作与安全提示。远程数据库继续使用 `SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY`；更新通过仅授予 `service_role` 的 RPC 批量执行。
 
+步骤重组必须先输出上下文审查文件，确认后再写库：
+
+```bash
+pnpm clean:translations -- --review-changes --organize-steps --output "./recipe-step-review.json"
+pnpm clean:translations -- --apply --organize-steps
+```
+
+审查文件包含每条候选的原始步骤、清洗后步骤、命中的图片/形容词上下文以及备菜、烹饪、调味、装盘阶段。复杂、跨阶段、步骤超过 10 条或存在阶段回退的食谱只清洗文本，不自动重排；清洗后没有有效步骤的记录不会写库。
+
 公开菜谱通过匿名 RLS 策略读取，不需要登录。主页卡组每次请求 `20` 条，滑到窗口末尾时预取下一页并保留最近 `60` 条；`/recipes` 每次请求 `24` 条，使用无限滚动和固定行高虚拟列表。搜索与菜名、食材、标签、菜系、种类、时长、难度筛选均在服务端执行，搜索输入防抖 `250ms`。
 
 数据集图片源站证书与 HTTPS 域名不匹配，项目通过 `recipe-image` Edge Function 代理 `*.douguo.net` 图片，并限制重定向、内容类型和最大体积。本地需要单独启动函数服务：

@@ -123,6 +123,81 @@ const MODIFIER_PREFIXES = [
   "省事",
 ].sort((left, right) => right.length - left.length);
 
+const STRICT_NOISE_TERMS = [
+  "自动烹饪锅简单做",
+  "为宝宝做辅食",
+  "个月宝宝磨牙",
+  "一款",
+  "炒鸡简单",
+  "自创",
+  "菜男",
+  "宿舍党",
+  "上班族",
+  "好吃到没朋友",
+  "居家必备",
+  "到没朋友",
+  "简单易学",
+  "超简单省事",
+  "完整版",
+  "步骤详细",
+  "制作方法",
+  "一次成功",
+  "超下饭",
+  "好吃到爆",
+  "到爆",
+  "简单做",
+  "简单",
+  "简易",
+  "懒人版",
+  "懒人",
+  "快手",
+  "零失败",
+  "超级",
+  "无敌",
+  "秘制",
+  "正宗",
+  "招牌",
+  "网红",
+  "爆款",
+  "营养",
+  "养生",
+  "健康版",
+  "健康",
+  "低脂",
+  "减脂",
+  "无洞",
+  "嫩滑",
+  "超嫩",
+  "超绵",
+  "香软",
+  "超软",
+  "香浓",
+  "美味",
+  "好吃",
+  "下饭",
+  "开胃",
+  "利器",
+  "必备",
+  "详细",
+  "好看",
+  "又的",
+  "伏天",
+  "重口味",
+  "新手",
+  "一次",
+  "成功",
+  "教程",
+  "有图",
+  "附教程",
+  "看图做",
+  "测评报告",
+  "秘方",
+  "出品",
+  "豆果",
+].sort((left, right) => right.length - left.length);
+
+const STRICT_NOISE_PATTERN = new RegExp(STRICT_NOISE_TERMS.join("|"), "gu");
+
 const FOOD_TERMS = [
   "鸡翅",
   "鸡翅根",
@@ -309,6 +384,7 @@ const COOKING_TERMS = [
   "生焗",
   "咖喱",
   "焖",
+  "闷",
   "炖",
   "蒸",
   "煮",
@@ -379,7 +455,13 @@ const PROMO_TERMS = [
 ];
 
 const TITLE_CONNECTORS =
-  /(?:宝宝辅食系列之|宝宝辅食系列|试用报告之|试用报告|试用菜谱|试用之|试用|宝宝辅食微课堂|辅食微课堂|宝宝辅食|减肥小伙伴|减肥餐|私房菜|私家|系列之|系列|川菜|湘菜|粤菜|鲁菜|苏菜|浙菜|闽菜|徽菜|东北菜|VS|PK|の|之)/giu;
+  /(?:自动烹饪锅简单做|一岁宝宝食谱|宝宝辅食系列之|宝宝辅食系列|试用报告之|试用报告|试用菜谱|试用之|试用|宝宝辅食微课堂|辅食微课堂|宝宝辅食|宝宝食谱|宝宝餐|宝宝零食|教你做好|教你做|教你|分分钟|减肥小伙伴|减肥餐|日料|在家尝|私房菜|私家|系列之|系列|川菜|湘菜|粤菜|鲁菜|苏菜|浙菜|闽菜|徽菜|东北菜|VS|PK|の|之)/giu;
+
+const BRAND_AND_TOOL =
+  /(?:长帝|格兰仕|东菱|松下|美的|九阳|柏翠|ACA|COUSS|Kitty)[A-Za-z0-9.·°-]*|(?:菁选酱油|橄露(?:Gallo)?[^之—-]{0,30}|美的蒸宝宝|烘焙节|互联网|行业首款|电烤箱[A-Z0-9-]*|烤箱版?|微波炉版?|空气炸锅版?|电饭锅版?|电饭煲版?|面包机版?|料理棒版?|免烤箱版?|无烤箱版)/giu;
+
+const CATEGORY_ONLY_TITLE =
+  /^(?:甜品|甜点|蛋糕|面包|饼干|早餐|汤|菜|食谱|美食|零食|饮品|主食|家常菜|下饭菜|下酒菜|拿手菜|学做菜|补脑菜|便当|夜宵|下午茶)$/u;
 
 const GENERIC_FOOD_TERMS = new Set([
   "甜品",
@@ -410,17 +492,37 @@ const GENERIC_FOOD_TERMS = new Set([
 function stripTitleDecorations(value: string) {
   let title = value
     .normalize("NFKC")
+    .replace(/➕/gu, "|")
+    .replace(/\p{Extended_Pictographic}/gu, "")
     .replace(/[「」『』“”‘’]/gu, "")
     .replace(/^[A-Za-zÀ-ÿ\s'.&-]{3,}(?=[\u3400-\u9fff])/u, "")
     .replace(/#/gu, "|")
+    .replace(BRAND_AND_TOOL, "|")
+    .replace(STRICT_NOISE_PATTERN, "")
+    .replace(/超(?=[低软香嫩好美简快])/gu, "")
+    .replace(/^超(?=[\u3400-\u9fff])/u, "")
+    .replace(/^版(?=[\u3400-\u9fff])/u, "")
+    .replace(/^最(?=的|简)/u, "")
+    .replace(/^绝对(?=的)/u, "")
+    .replace(/宝宝(?=烤箱|辅食|食谱|餐|零食|蛋糕|面包|饼干)/gu, "")
+    .replace(/宝宝(?=$|[\s|])/gu, "")
+    .replace(/给(?:宝宝|孩子)(?:吃|做)的?/gu, "")
+    .replace(/适合(?:宝宝|孩子)(?:吃|做)?的?/gu, "")
+    .replace(/^(?:我们|我)(?:在)?(?:家)?(?:吃|爱)/u, "")
+    .replace(/^我家/u, "")
+    .replace(/^老爸(?=[\u3400-\u9fff]{2,})/u, "")
+    .replace(/^妈妈牌/u, "")
     .replace(/^.*?试用(?:报告|菜谱)?之/gu, "|")
     .replace(TITLE_CONNECTORS, "|")
+    .replace(/^\d{4}(?=年|开年|月|日)/u, "")
+    .replace(/^[（(]?\d+[）).、:：-]\s*/u, "")
     .replace(/^[一二三四五六七八九十百\d]+(?:分钟|小时)(?:版)?/u, "")
     .replace(/^附(?=[^加])/u, "")
     .replace(/(?<=[\u3400-\u9fff])\s*[-—–−~～]+\s*(?=[\u3400-\u9fff])/gu, "|")
     .replace(/(?<=[\u3400-\u9fff])\s+(?=[A-Za-z])/gu, "|")
     .replace(/(?<=[A-Za-z])\s+(?=[\u3400-\u9fff])/gu, "|")
-    .replace(/[！!？?。；;，,、+&→]/gu, "|")
+    .replace(/[！!？?。；;，,、+&→·…]/gu, "|")
+    .replace(/\.{1,}/gu, "|")
     .replace(/[:：_]/gu, "|")
     .replace(/\s+/gu, " ")
     .trim();
@@ -443,7 +545,7 @@ function stripTitleDecorations(value: string) {
   return title
     .replace(/^之(?:[一二三四五六七八九十]\d*)?/u, "")
     .replace(/^的/u, "")
-    .replace(/^(?:据说|没想到|原来|今天|这次|分享|教你|给大家)[，,\s]*/u, "")
+    .replace(/^(?:其实|据说|没想到|原来|今天|这次|分享|教你|给大家)[，,\s]*/u, "")
     .replace(/^.*?(?:这碗|这道|这份|这盘|这款)\s*/u, "")
     .replace(/[（(][^）)]*[）)]/gu, " ")
     .replace(/【[^】]*】/gu, " ")
@@ -463,6 +565,8 @@ function stripTitleDecorations(value: string) {
     )
     .replace(/(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/gu, "")
     .replace(/^[\s/／|]+/u, "")
+    .replace(/很(?=[哦啦哟吧呀^~!！?])/gu, "")
+    .replace(/[哦啦哟吧呀]+[\s^~!！?]*$/u, "")
     .replace(/^[\s，,。！!？?~～—|-]+|[\s，,。！!？?~～—|-]+$/gu, "")
     .trim();
 }
@@ -478,6 +582,9 @@ function titleScore(candidate: string, bracketCandidate: boolean) {
     if (candidate.includes(term)) score += 1;
   }
   for (const term of PROMO_TERMS) {
+    if (candidate.includes(term)) score -= 6;
+  }
+  for (const term of STRICT_NOISE_TERMS) {
     if (candidate.includes(term)) score -= 6;
   }
   if (candidate.length >= 2 && candidate.length <= 14) score += 3;
@@ -596,4 +703,35 @@ export function cleanRecipeTitle(value: string) {
     FOOD_TERMS.some((term) => !GENERIC_FOOD_TERMS.has(term) && best.slice(1).includes(term))
     ? best.slice(1)
     : best;
+}
+
+export function reviewRecipeTitle(value: string) {
+  const title = cleanRecipeTitle(value).trim();
+  BRAND_AND_TOOL.lastIndex = 0;
+  const isBrandOnly = BRAND_AND_TOOL.test(value) && !/[\u3400-\u9fff]/u.test(title);
+  const isGenericCategory =
+    CATEGORY_ONLY_TITLE.test(title) ||
+    /^(?:小[\u3400-\u9fff]{1,2}菜|适合孩子的早餐|宝宝蛋糕)$/u.test(title);
+
+  if (!title || isGenericCategory || isBrandOnly) {
+    return {
+      title: null,
+      needsReview: true,
+      reviewReasons: ["标题缺少明确菜名"],
+    };
+  }
+
+  if (title.length > 16) {
+    return {
+      title: null,
+      needsReview: true,
+      reviewReasons: ["标题过长，可能包含多个菜品或无关内容"],
+    };
+  }
+
+  return {
+    title,
+    needsReview: false,
+    reviewReasons: [],
+  };
 }

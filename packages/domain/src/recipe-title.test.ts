@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanRecipeTitle } from "./recipe-title";
+import { cleanRecipeTitle, reviewRecipeTitle } from "./recipe-title";
 
 describe("cleanRecipeTitle", () => {
   it("removes creator and marketing prefixes", () => {
@@ -68,5 +68,31 @@ describe("cleanRecipeTitle", () => {
   it("leaves a plain dish name unchanged", () => {
     expect(cleanRecipeTitle("香煎牛肝")).toBe("香煎牛肝");
     expect(cleanRecipeTitle("Pan-Seared Liver")).toBe("Pan-Seared Liver");
+  });
+
+  it("applies the strict standard-name rules", () => {
+    expect(cleanRecipeTitle("懒人版草莓奶昔")).toBe("草莓奶昔");
+    expect(cleanRecipeTitle("简单易学五香卤牛肉")).toBe("五香卤牛肉");
+    expect(cleanRecipeTitle("自动烹饪锅简单做红糟鸡")).toBe("红糟鸡");
+    expect(cleanRecipeTitle("无洞超级嫩滑鸡蛋羹")).toBe("鸡蛋羹");
+    expect(cleanRecipeTitle("其实鱼香肉丝很简单哦^")).toBe("鱼香肉丝");
+    expect(cleanRecipeTitle("西红柿炒鸡蛋")).toBe("西红柿炒鸡蛋");
+    expect(cleanRecipeTitle("木瓜炒鸡丁")).toBe("木瓜炒鸡丁");
+    expect(cleanRecipeTitle("一款炒鸡简单的布朗尼")).toBe("布朗尼");
+    expect(cleanRecipeTitle("菁选酱油试用之宫保鸡丁")).toBe("宫保鸡丁");
+    expect(cleanRecipeTitle("格兰仕微波炉试用之咖喱时蔬煲")).toBe("咖喱时蔬煲");
+    expect(reviewRecipeTitle("甜品")).toEqual({
+      title: null,
+      needsReview: true,
+      reviewReasons: ["标题缺少明确菜名"],
+    });
+    expect(reviewRecipeTitle("鱼肚汤")).toEqual({
+      title: "鱼肚汤",
+      needsReview: false,
+      reviewReasons: [],
+    });
+    expect(reviewRecipeTitle("COUSS E5出品").title).toBeNull();
+    expect(reviewRecipeTitle("芝士焗饭").title).toBe("芝士焗饭");
+    expect(reviewRecipeTitle("霸王肘子").title).toBe("霸王肘子");
   });
 });

@@ -123,6 +123,79 @@ var MODIFIER_PREFIXES = [
   "\u65E0\u654C",
   "\u7701\u4E8B",
 ].sort((left, right) => right.length - left.length);
+var STRICT_NOISE_TERMS = [
+  "\u81EA\u52A8\u70F9\u996A\u9505\u7B80\u5355\u505A",
+  "\u4E3A\u5B9D\u5B9D\u505A\u8F85\u98DF",
+  "\u4E2A\u6708\u5B9D\u5B9D\u78E8\u7259",
+  "\u4E00\u6B3E",
+  "\u7092\u9E21\u7B80\u5355",
+  "\u81EA\u521B",
+  "\u83DC\u7537",
+  "\u5BBF\u820D\u515A",
+  "\u4E0A\u73ED\u65CF",
+  "\u597D\u5403\u5230\u6CA1\u670B\u53CB",
+  "\u5C45\u5BB6\u5FC5\u5907",
+  "\u5230\u6CA1\u670B\u53CB",
+  "\u7B80\u5355\u6613\u5B66",
+  "\u8D85\u7B80\u5355\u7701\u4E8B",
+  "\u5B8C\u6574\u7248",
+  "\u6B65\u9AA4\u8BE6\u7EC6",
+  "\u5236\u4F5C\u65B9\u6CD5",
+  "\u4E00\u6B21\u6210\u529F",
+  "\u8D85\u4E0B\u996D",
+  "\u597D\u5403\u5230\u7206",
+  "\u5230\u7206",
+  "\u7B80\u5355\u505A",
+  "\u7B80\u5355",
+  "\u7B80\u6613",
+  "\u61D2\u4EBA\u7248",
+  "\u61D2\u4EBA",
+  "\u5FEB\u624B",
+  "\u96F6\u5931\u8D25",
+  "\u8D85\u7EA7",
+  "\u65E0\u654C",
+  "\u79D8\u5236",
+  "\u6B63\u5B97",
+  "\u62DB\u724C",
+  "\u7F51\u7EA2",
+  "\u7206\u6B3E",
+  "\u8425\u517B",
+  "\u517B\u751F",
+  "\u5065\u5EB7\u7248",
+  "\u5065\u5EB7",
+  "\u4F4E\u8102",
+  "\u51CF\u8102",
+  "\u65E0\u6D1E",
+  "\u5AE9\u6ED1",
+  "\u8D85\u5AE9",
+  "\u8D85\u7EF5",
+  "\u9999\u8F6F",
+  "\u8D85\u8F6F",
+  "\u9999\u6D53",
+  "\u7F8E\u5473",
+  "\u597D\u5403",
+  "\u4E0B\u996D",
+  "\u5F00\u80C3",
+  "\u5229\u5668",
+  "\u5FC5\u5907",
+  "\u8BE6\u7EC6",
+  "\u597D\u770B",
+  "\u53C8\u7684",
+  "\u4F0F\u5929",
+  "\u91CD\u53E3\u5473",
+  "\u65B0\u624B",
+  "\u4E00\u6B21",
+  "\u6210\u529F",
+  "\u6559\u7A0B",
+  "\u6709\u56FE",
+  "\u9644\u6559\u7A0B",
+  "\u770B\u56FE\u505A",
+  "\u6D4B\u8BC4\u62A5\u544A",
+  "\u79D8\u65B9",
+  "\u51FA\u54C1",
+  "\u8C46\u679C",
+].sort((left, right) => right.length - left.length);
+var STRICT_NOISE_PATTERN = new RegExp(STRICT_NOISE_TERMS.join("|"), "gu");
 var FOOD_TERMS = [
   "\u9E21\u7FC5",
   "\u9E21\u7FC5\u6839",
@@ -308,6 +381,7 @@ var COOKING_TERMS = [
   "\u751F\u7117",
   "\u5496\u55B1",
   "\u7116",
+  "\u95F7",
   "\u7096",
   "\u84B8",
   "\u716E",
@@ -376,7 +450,11 @@ var PROMO_TERMS = [
   "\u4E00\u4E2A\u4EBA\u7684\u51CF\u80A5\u5348\u9910",
 ];
 var TITLE_CONNECTORS =
-  /(?:宝宝辅食系列之|宝宝辅食系列|试用报告之|试用报告|试用菜谱|试用之|试用|宝宝辅食微课堂|辅食微课堂|宝宝辅食|减肥小伙伴|减肥餐|私房菜|私家|系列之|系列|川菜|湘菜|粤菜|鲁菜|苏菜|浙菜|闽菜|徽菜|东北菜|VS|PK|の|之)/giu;
+  /(?:自动烹饪锅简单做|一岁宝宝食谱|宝宝辅食系列之|宝宝辅食系列|试用报告之|试用报告|试用菜谱|试用之|试用|宝宝辅食微课堂|辅食微课堂|宝宝辅食|宝宝食谱|宝宝餐|宝宝零食|教你做好|教你做|教你|分分钟|减肥小伙伴|减肥餐|日料|在家尝|私房菜|私家|系列之|系列|川菜|湘菜|粤菜|鲁菜|苏菜|浙菜|闽菜|徽菜|东北菜|VS|PK|の|之)/giu;
+var BRAND_AND_TOOL =
+  /(?:长帝|格兰仕|东菱|松下|美的|九阳|柏翠|ACA|COUSS|Kitty)[A-Za-z0-9.·°-]*|(?:菁选酱油|橄露(?:Gallo)?[^之—-]{0,30}|美的蒸宝宝|烘焙节|互联网|行业首款|电烤箱[A-Z0-9-]*|烤箱版?|微波炉版?|空气炸锅版?|电饭锅版?|电饭煲版?|面包机版?|料理棒版?|免烤箱版?|无烤箱版)/giu;
+var CATEGORY_ONLY_TITLE =
+  /^(?:甜品|甜点|蛋糕|面包|饼干|早餐|汤|菜|食谱|美食|零食|饮品|主食|家常菜|下饭菜|下酒菜|拿手菜|学做菜|补脑菜|便当|夜宵|下午茶)$/u;
 var GENERIC_FOOD_TERMS = /* @__PURE__ */ new Set([
   "\u751C\u54C1",
   "\u8336",
@@ -405,17 +483,37 @@ var GENERIC_FOOD_TERMS = /* @__PURE__ */ new Set([
 function stripTitleDecorations(value) {
   let title = value
     .normalize("NFKC")
+    .replace(/➕/gu, "|")
+    .replace(/\p{Extended_Pictographic}/gu, "")
     .replace(/[「」『』“”‘’]/gu, "")
     .replace(/^[A-Za-zÀ-ÿ\s'.&-]{3,}(?=[\u3400-\u9fff])/u, "")
     .replace(/#/gu, "|")
+    .replace(BRAND_AND_TOOL, "|")
+    .replace(STRICT_NOISE_PATTERN, "")
+    .replace(/超(?=[低软香嫩好美简快])/gu, "")
+    .replace(/^超(?=[\u3400-\u9fff])/u, "")
+    .replace(/^版(?=[\u3400-\u9fff])/u, "")
+    .replace(/^最(?=的|简)/u, "")
+    .replace(/^绝对(?=的)/u, "")
+    .replace(/宝宝(?=烤箱|辅食|食谱|餐|零食|蛋糕|面包|饼干)/gu, "")
+    .replace(/宝宝(?=$|[\s|])/gu, "")
+    .replace(/给(?:宝宝|孩子)(?:吃|做)的?/gu, "")
+    .replace(/适合(?:宝宝|孩子)(?:吃|做)?的?/gu, "")
+    .replace(/^(?:我们|我)(?:在)?(?:家)?(?:吃|爱)/u, "")
+    .replace(/^我家/u, "")
+    .replace(/^老爸(?=[\u3400-\u9fff]{2,})/u, "")
+    .replace(/^妈妈牌/u, "")
     .replace(/^.*?试用(?:报告|菜谱)?之/gu, "|")
     .replace(TITLE_CONNECTORS, "|")
+    .replace(/^\d{4}(?=年|开年|月|日)/u, "")
+    .replace(/^[（(]?\d+[）).、:：-]\s*/u, "")
     .replace(/^[一二三四五六七八九十百\d]+(?:分钟|小时)(?:版)?/u, "")
     .replace(/^附(?=[^加])/u, "")
     .replace(/(?<=[\u3400-\u9fff])\s*[-—–−~～]+\s*(?=[\u3400-\u9fff])/gu, "|")
     .replace(/(?<=[\u3400-\u9fff])\s+(?=[A-Za-z])/gu, "|")
     .replace(/(?<=[A-Za-z])\s+(?=[\u3400-\u9fff])/gu, "|")
-    .replace(/[！!？?。；;，,、+&→]/gu, "|")
+    .replace(/[！!？?。；;，,、+&→·…]/gu, "|")
+    .replace(/\.{1,}/gu, "|")
     .replace(/[:：_]/gu, "|")
     .replace(/\s+/gu, " ")
     .trim();
@@ -436,7 +534,7 @@ function stripTitleDecorations(value) {
   return title
     .replace(/^之(?:[一二三四五六七八九十]\d*)?/u, "")
     .replace(/^的/u, "")
-    .replace(/^(?:据说|没想到|原来|今天|这次|分享|教你|给大家)[，,\s]*/u, "")
+    .replace(/^(?:其实|据说|没想到|原来|今天|这次|分享|教你|给大家)[，,\s]*/u, "")
     .replace(/^.*?(?:这碗|这道|这份|这盘|这款)\s*/u, "")
     .replace(/[（(][^）)]*[）)]/gu, " ")
     .replace(/【[^】]*】/gu, " ")
@@ -456,6 +554,8 @@ function stripTitleDecorations(value) {
     )
     .replace(/(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/gu, "")
     .replace(/^[\s/／|]+/u, "")
+    .replace(/很(?=[哦啦哟吧呀^~!！?])/gu, "")
+    .replace(/[哦啦哟吧呀]+[\s^~!！?]*$/u, "")
     .replace(/^[\s，,。！!？?~～—|-]+|[\s，,。！!？?~～—|-]+$/gu, "")
     .trim();
 }
@@ -469,6 +569,9 @@ function titleScore(candidate, bracketCandidate) {
     if (candidate.includes(term)) score += 1;
   }
   for (const term of PROMO_TERMS) {
+    if (candidate.includes(term)) score -= 6;
+  }
+  for (const term of STRICT_NOISE_TERMS) {
     if (candidate.includes(term)) score -= 6;
   }
   if (candidate.length >= 2 && candidate.length <= 14) score += 3;
@@ -575,4 +678,33 @@ function cleanRecipeTitle(value) {
     ? best.slice(1)
     : best;
 }
-export { cleanRecipeTitle };
+function reviewRecipeTitle(value) {
+  const title = cleanRecipeTitle(value).trim();
+  BRAND_AND_TOOL.lastIndex = 0;
+  const isBrandOnly = BRAND_AND_TOOL.test(value) && !/[\u3400-\u9fff]/u.test(title);
+  const isGenericCategory =
+    CATEGORY_ONLY_TITLE.test(title) ||
+    /^(?:小[\u3400-\u9fff]{1,2}菜|适合孩子的早餐|宝宝蛋糕)$/u.test(title);
+  if (!title || isGenericCategory || isBrandOnly) {
+    return {
+      title: null,
+      needsReview: true,
+      reviewReasons: ["\u6807\u9898\u7F3A\u5C11\u660E\u786E\u83DC\u540D"],
+    };
+  }
+  if (title.length > 16) {
+    return {
+      title: null,
+      needsReview: true,
+      reviewReasons: [
+        "\u6807\u9898\u8FC7\u957F\uFF0C\u53EF\u80FD\u5305\u542B\u591A\u4E2A\u83DC\u54C1\u6216\u65E0\u5173\u5185\u5BB9",
+      ],
+    };
+  }
+  return {
+    title,
+    needsReview: false,
+    reviewReasons: [],
+  };
+}
+export { cleanRecipeTitle, reviewRecipeTitle };
