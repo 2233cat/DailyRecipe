@@ -118,6 +118,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: auto;
+  scroll-behavior: smooth;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   -ms-overflow-style: none;
@@ -491,6 +492,10 @@
 @media (prefers-reduced-motion: reduce) {
   .flipShell {
     transition-duration: 1ms;
+  }
+
+  .backContent {
+    scroll-behavior: auto;
   }
 }
 

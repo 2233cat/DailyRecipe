@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useCallback,
+  useEffect,
   useImperativeHandle,
   useRef,
   useState,
@@ -56,6 +57,7 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
   const backContentRef = useRef<HTMLDivElement>(null);
   const touchStartY = useRef<number | null>(null);
   const didTouchScroll = useRef(false);
+  const wheelLock = useRef<number | null>(null);
   const isControlled = flipped !== undefined;
   const currentFlipped = isControlled ? flipped : internalFlipped;
 
@@ -87,6 +89,13 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
     flip();
   };
 
+  useEffect(
+    () => () => {
+      if (wheelLock.current !== null) window.clearTimeout(wheelLock.current);
+    },
+    [],
+  );
+
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (!interactive || event.defaultPrevented) return;
@@ -113,16 +122,24 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
 
     const maxScrollTop = scroller.scrollHeight - scroller.clientHeight;
     if (maxScrollTop <= 0) return;
-    const deltaMultiplier =
-      event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroller.clientHeight : 1;
+    if (wheelLock.current !== null) {
+      event.preventDefault();
+      return;
+    }
+
+    const direction = event.deltaY > 0 ? 1 : -1;
+    const pageSize = Math.max(1, Math.round(scroller.clientHeight * 0.82));
     const nextScrollTop = Math.max(
       0,
-      Math.min(maxScrollTop, scroller.scrollTop + event.deltaY * deltaMultiplier),
+      Math.min(maxScrollTop, scroller.scrollTop + direction * pageSize),
     );
     if (nextScrollTop === scroller.scrollTop) return;
 
     event.preventDefault();
     scroller.scrollTop = nextScrollTop;
+    wheelLock.current = window.setTimeout(() => {
+      wheelLock.current = null;
+    }, 260);
   };
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {

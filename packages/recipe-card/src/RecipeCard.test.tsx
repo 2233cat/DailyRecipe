@@ -123,7 +123,7 @@ describe("RecipeCard", () => {
     Object.defineProperty(backContent, "scrollHeight", { configurable: true, value: 900 });
     Object.defineProperty(backContent, "clientHeight", { configurable: true, value: 400 });
     fireEvent.wheel(backContent, { deltaY: 120 });
-    expect(backContent.scrollTop).toBe(120);
+    expect(backContent.scrollTop).toBe(328);
 
     fireEvent.touchStart(backContent, { touches: [{ clientY: 220 }] });
     fireEvent.touchMove(backContent, { touches: [{ clientY: 160 }] });
