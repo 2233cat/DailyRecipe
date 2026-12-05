@@ -271,7 +271,7 @@ describe("organizeRecipeStepLines", () => {
       ]).map((step) => [step.phase, step.text]),
     ).toEqual([
       ["prep", "将鸡肉洗净。"],
-      ["prep", "将鸡肉切块；把土豆切片。"],
+      ["prep", "将鸡肉切块。把土豆切片。"],
       ["cook", "锅中倒油，下鸡块煎至金黄。"],
       ["season", "加盐和生抽调味。"],
       ["finish", "最后装盘。"],

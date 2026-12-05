@@ -518,7 +518,7 @@ function joinMergedSteps(left: string, right: string) {
     .replace(/^[，,；;。\s]+/u, "")
     .replace(/[。]+$/u, "")
     .trim();
-  return `${normalizedLeft}；${normalizedRight}。`;
+  return `${normalizedLeft}。${normalizedRight}。`;
 }
 
 export function organizeRecipeStepLines(steps: readonly string[]): OrganizedRecipeStepLine[] {
