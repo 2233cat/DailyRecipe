@@ -102,4 +102,24 @@ describe("mapRecipeCatalogRow", () => {
     expect(item.card.englishTitle).toBe("香煎牛肝");
     expect(item.card.ingredients[0]?.name).toBe("Liver");
   });
+
+  it("does not append raw step instructions after a cleaned translation", () => {
+    const shortTranslationRow: RecipeCatalogRow = {
+      ...row,
+      recipe_translations: row.recipe_translations.map((translation) =>
+        translation.locale === "zh-CN"
+          ? {
+              ...translation,
+              step_lines: ["煎牛肝。"],
+            }
+          : translation,
+      ),
+      recipe_steps: [
+        { id: "step-1", step_order: 1, instruction: "煎牛肝。" },
+        { id: "step-2", step_order: 2, instruction: "成品图" },
+      ],
+    };
+
+    expect(mapRecipeCatalogRow(shortTranslationRow, "zh-CN").card.steps).toEqual(["煎牛肝。"]);
+  });
 });

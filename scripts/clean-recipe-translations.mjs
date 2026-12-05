@@ -17,6 +17,7 @@ const jsonOutput = process.argv.includes("--json");
 const reviewJsonOutput = process.argv.includes("--review-json");
 const reviewChanges = process.argv.includes("--review-changes");
 const organizeSteps = process.argv.includes("--organize-steps");
+const syncRawSteps = process.argv.includes("--sync-raw-steps");
 const outputPathIndex = process.argv.indexOf("--output");
 const outputPath =
   outputPathIndex >= 0 && process.argv[outputPathIndex + 1]
@@ -50,6 +51,19 @@ async function postUpdates(updates) {
   return Number(await response.json());
 }
 
+async function syncRawRecipeSteps() {
+  const response = await fetch(`${supabaseUrl}/rest/v1/rpc/sync_recipe_steps_from_translations`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ p_limit: 100 }),
+    signal: AbortSignal.timeout(120_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Raw step sync failed (${response.status}): ${await response.text()}`);
+  }
+  return Number(await response.json());
+}
+
 const stats = {
   scanned: 0,
   titleChanges: 0,
@@ -63,6 +77,7 @@ const stats = {
   mergedStepLines: 0,
   skippedEmptyRows: 0,
   skippedMixedPhaseRows: 0,
+  rawStepRecipes: 0,
 };
 const pending = [];
 const samples = [];
@@ -193,6 +208,13 @@ for (let offset = 0; ; offset += PAGE_SIZE) {
 
 if (apply && pending.length > 0) {
   stats.updatedRows += await postUpdates(pending);
+}
+if (apply && syncRawSteps) {
+  while (true) {
+    const updated = await syncRawRecipeSteps();
+    stats.rawStepRecipes += updated;
+    if (updated === 0) break;
+  }
 }
 
 const payload =

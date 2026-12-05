@@ -76,10 +76,12 @@ pnpm clean:translations -- --apply
 
 ```bash
 pnpm clean:translations -- --review-changes --organize-steps --output "./recipe-step-review.json"
-pnpm clean:translations -- --apply --organize-steps
+pnpm clean:translations -- --apply --organize-steps --sync-raw-steps
 ```
 
-审查文件包含每条候选的原始步骤、清洗后步骤、命中的图片/形容词上下文以及备菜、烹饪、调味、装盘阶段。复杂、跨阶段、步骤超过 10 条或存在阶段回退的食谱只清洗文本，不自动重排；清洗后没有有效步骤的记录不会写库。
+审查文件包含每条候选的原始步骤、清洗后步骤、命中的图片/形容词上下文以及备菜、烹饪、调味、装盘阶段。复杂、跨阶段、步骤超过 10 条或存在阶段回退的食谱只清洗文本，不自动重排；清洗后没有有效步骤的记录不会写库。`--sync-raw-steps` 会通过分批服务端 RPC 将清洗结果同步到 `recipe_steps.instruction`。
+
+组件在存在有效中文 `step_lines` 时只使用完整清洗数组，不再逐条回退混入原始 `instruction`；只有翻译步骤缺失时才使用原始步骤。
 
 公开菜谱通过匿名 RLS 策略读取，不需要登录。主页卡组每次请求 `20` 条，滑到窗口末尾时预取下一页并保留最近 `60` 条；`/recipes` 每次请求 `24` 条，使用无限滚动和固定行高虚拟列表。搜索与菜名、食材、标签、菜系、种类、时长、难度筛选均在服务端执行，搜索输入防抖 `250ms`。
 
