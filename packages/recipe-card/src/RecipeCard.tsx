@@ -9,7 +9,6 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type TouchEvent,
-  type WheelEvent,
 } from "react";
 import type { RecipeCardContent } from "@cookcook/domain";
 import styles from "./RecipeCard.module.css";
@@ -57,7 +56,6 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
   const backContentRef = useRef<HTMLDivElement>(null);
   const touchStartY = useRef<number | null>(null);
   const didTouchScroll = useRef(false);
-  const wheelLock = useRef<number | null>(null);
   const isControlled = flipped !== undefined;
   const currentFlipped = isControlled ? flipped : internalFlipped;
 
@@ -89,12 +87,43 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
     flip();
   };
 
-  useEffect(
-    () => () => {
-      if (wheelLock.current !== null) window.clearTimeout(wheelLock.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    const scroller = backContentRef.current;
+    if (!scroller || !currentFlipped) return;
+
+    let wheelLocked = false;
+
+    const handleWheel = (event: globalThis.WheelEvent) => {
+      if (event.deltaY === 0 || event.ctrlKey) return;
+
+      const maxScrollTop = scroller.scrollHeight - scroller.clientHeight;
+      if (maxScrollTop <= 0) return;
+      if (wheelLocked) {
+        event.preventDefault();
+        return;
+      }
+
+      const direction = event.deltaY > 0 ? 1 : -1;
+      const pageSize = Math.max(1, Math.round(scroller.clientHeight * 0.82));
+      const nextScrollTop = Math.max(
+        0,
+        Math.min(maxScrollTop, scroller.scrollTop + direction * pageSize),
+      );
+      if (nextScrollTop === scroller.scrollTop) return;
+
+      event.preventDefault();
+      scroller.scrollTop = nextScrollTop;
+      wheelLocked = true;
+      window.setTimeout(() => {
+        wheelLocked = false;
+      }, 260);
+    };
+
+    scroller.addEventListener("wheel", handleWheel, { passive: false });
+    return () => {
+      scroller.removeEventListener("wheel", handleWheel);
+    };
+  }, [currentFlipped]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
@@ -115,32 +144,6 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
     .join(" ");
   const hasDistinctEnglishTitle =
     recipe.englishTitle.trim().length > 0 && recipe.englishTitle.trim() !== recipe.title.trim();
-
-  const handleBackWheel = (event: WheelEvent<HTMLDivElement>) => {
-    const scroller = backContentRef.current;
-    if (!currentFlipped || !scroller || event.deltaY === 0 || event.ctrlKey) return;
-
-    const maxScrollTop = scroller.scrollHeight - scroller.clientHeight;
-    if (maxScrollTop <= 0) return;
-    if (wheelLock.current !== null) {
-      event.preventDefault();
-      return;
-    }
-
-    const direction = event.deltaY > 0 ? 1 : -1;
-    const pageSize = Math.max(1, Math.round(scroller.clientHeight * 0.82));
-    const nextScrollTop = Math.max(
-      0,
-      Math.min(maxScrollTop, scroller.scrollTop + direction * pageSize),
-    );
-    if (nextScrollTop === scroller.scrollTop) return;
-
-    event.preventDefault();
-    scroller.scrollTop = nextScrollTop;
-    wheelLock.current = window.setTimeout(() => {
-      wheelLock.current = null;
-    }, 260);
-  };
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     touchStartY.current = event.touches[0]?.clientY ?? null;
@@ -229,7 +232,6 @@ export const RecipeCard = forwardRef<RecipeCardHandle, RecipeCardProps>(function
               className={styles.backContent}
               data-scroll-region="recipe-back-content"
               ref={backContentRef}
-              onWheel={handleBackWheel}
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchCancel={() => {
