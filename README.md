@@ -1,4 +1,4 @@
-# CookCook
+# DailyRecipe
 
 面向年轻用户的私人化烹饪方案，M2 至 M4 已完成，M5 分享与 Android、M6 上线加固已实现；Android Debug APK 已构建通过，生产签名和真机验证需要设备与密钥。
 
