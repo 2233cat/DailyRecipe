@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 
+def debugKeystorePath = System.getenv("ANDROID_DEBUG_KEYSTORE_PATH")
+def debugKeystorePassword = System.getenv("ANDROID_DEBUG_KEYSTORE_PASSWORD") ?: ""
+def debugKeyAlias = System.getenv("ANDROID_DEBUG_KEY_ALIAS") ?: ""
+def debugKeyPassword = System.getenv("ANDROID_DEBUG_KEY_PASSWORD") ?: ""
+def buildVersionCode = (System.getenv("ANDROID_VERSION_CODE") ?: "1").toInteger()
+def buildVersionName = System.getenv("ANDROID_VERSION_NAME") ?: "1.0"
+
 android {
     namespace = "com.cookcook.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +14,8 @@ android {
         applicationId "com.cookcook.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode buildVersionCode
+        versionName buildVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,7 +23,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (debugKeystorePath) {
+            debug {
+                storeFile file(debugKeystorePath)
+                storePassword debugKeystorePassword
+                keyAlias debugKeyAlias
+                keyPassword debugKeyPassword
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (debugKeystorePath) {
+                signingConfig signingConfigs.debug
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

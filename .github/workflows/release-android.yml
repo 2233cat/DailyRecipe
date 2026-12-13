@@ -1,0 +1,115 @@
+name: Android Debug Release
+
+on:
+  push:
+    tags: ["android-v*-debug.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. android-v0.1.0-debug.1"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-debug-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Validate signing secrets
+        shell: bash
+        env:
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+          ANDROID_DEBUG_KEY_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
+          ANDROID_DEBUG_KEY_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEY_PASSWORD }}
+        run: |
+          for name in \
+            ANDROID_DEBUG_KEYSTORE_BASE64 \
+            ANDROID_DEBUG_KEYSTORE_PASSWORD \
+            ANDROID_DEBUG_KEY_ALIAS \
+            ANDROID_DEBUG_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required secret $name"
+              exit 1
+            fi
+          done
+
+      - name: Prepare stable debug signing
+        shell: bash
+        env:
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          ANDROID_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEYSTORE_PASSWORD }}
+          ANDROID_DEBUG_KEY_ALIAS: ${{ secrets.ANDROID_DEBUG_KEY_ALIAS }}
+          ANDROID_DEBUG_KEY_PASSWORD: ${{ secrets.ANDROID_DEBUG_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/cookcook-debug.keystore"
+          printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          echo "ANDROID_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "ANDROID_DEBUG_KEYSTORE_PASSWORD=$ANDROID_DEBUG_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_DEBUG_KEY_ALIAS=$ANDROID_DEBUG_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_DEBUG_KEY_PASSWORD=$ANDROID_DEBUG_KEY_PASSWORD" >> "$GITHUB_ENV"
+          VERSION_NAME="${RELEASE_TAG#android-v}"
+          VERSION_CODE=$(date +%s)
+          echo "ANDROID_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "ANDROID_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+
+      - run: yes | sdkmanager --licenses
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @cookcook/web cap:sync
+
+      - name: Build signed debug APK
+        run: chmod +x gradlew && ./gradlew assembleDebug
+        working-directory: apps/web/android
+
+      - name: Prepare release asset
+        shell: bash
+        run: |
+          cp apps/web/android/app/build/outputs/apk/debug/app-debug.apk \
+            "cookcook-debug-${RELEASE_TAG}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cookcook-debug-${{ env.RELEASE_TAG }}
+          path: cookcook-debug-${{ env.RELEASE_TAG }}.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: CookCook ${{ env.RELEASE_TAG }}
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          files: cookcook-debug-${{ env.RELEASE_TAG }}.apk

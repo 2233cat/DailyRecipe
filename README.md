@@ -103,6 +103,42 @@ pnpm exec supabase functions serve recipe-image --no-verify-jwt
 pnpm supabase:functions
 ```
 
+## Android Debug Release
+
+日常手机验收通过 GitHub Prerelease 下载 Debug APK，不要求持续 USB 联机。推送 `android-v*-debug.*` 标签后，`.github/workflows/release-android.yml` 会构建、签名并上传 `cookcook-debug-*.apk`。
+
+首次配置需要在 GitHub Actions Secrets 中保存固定测试签名：
+
+- `ANDROID_DEBUG_KEYSTORE_BASE64`
+- `ANDROID_DEBUG_KEYSTORE_PASSWORD`
+- `ANDROID_DEBUG_KEY_ALIAS`
+- `ANDROID_DEBUG_KEY_PASSWORD`
+
+测试 keystore 必须离线备份且不能提交仓库。Release 工作流使用时间戳生成递增 `versionCode`，保证后续 Debug APK 可以覆盖安装旧版本。
+
+生成测试 keystore 示例（放在仓库外并离线备份）：
+
+```powershell
+keytool -genkeypair -v `
+  -keystore "$env:USERPROFILE\.android\cookcook-debug.keystore" `
+  -alias cookcook-debug `
+  -keyalg RSA -keysize 2048 -validity 10000 `
+  -dname "CN=CookCook Debug, OU=Development, O=CookCook, C=CN"
+
+[Convert]::ToBase64String(
+  [IO.File]::ReadAllBytes("$env:USERPROFILE\.android\cookcook-debug.keystore")
+) | Set-Clipboard
+```
+
+把剪贴板内容保存为 `ANDROID_DEBUG_KEYSTORE_BASE64`，其余密码和 alias 分别保存到对应 Secrets。
+
+发布示例：
+
+```bash
+git tag android-v0.1.0-debug.1
+git push origin android-v0.1.0-debug.1
+```
+
 ## 手机微信登录
 
 Android App 通过微信 OpenSDK 直接唤起已安装的微信完成授权。Edge Function `wechat-oauth` 只负责生成签名 state、交换微信 code 并签发 Supabase 登录凭据，`WECHAT_APP_SECRET` 不得写入客户端。

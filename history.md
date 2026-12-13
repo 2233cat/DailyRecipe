@@ -232,3 +232,10 @@
 - 冰箱库存列表改为 1:1 方形卡片网格，每行最多三张并自动换行；320px 窄屏回退两列，长名称最多两行。
 - 临期天数与编辑入口固定在卡片顶部并使用半透明底；剩余量按钮固定占满卡片底部，避免分类视觉和状态标签相互挤压。
 - 无头 Edge 实测 320、390、430、903px 四个视口：卡片宽高误差为 0，320px 两列、其余三列，第四张均自动换行且无横向溢出；冰箱专项测试、`pnpm typecheck` 和 `pnpm build` 通过。全量 Lint、格式和领域测试仍受工作区已有的 `recipe-step`、`recipe-title` 未提交改动影响。
+
+## 2026-12-13
+
+- 调整发布验收路线：日常手机验证改为 GitHub Debug Release 下载安装和问题反馈，不再要求每轮 USB 联机；USB/WebView 调试保留为按需排障。
+- 将 GitHub 远端、稳定测试签名和 Debug Release 工作流提前到 Android 真机验收之前，生产签名、FCM 和生产发布仍放在功能稳定之后。
+- 增加 Android Debug 版本号和签名注入口，Release 工作流按标签构建 APK、生成递增 `versionCode` 并使用 GitHub Secrets 中的固定 keystore 签名。
+- 明确测试 keystore 与正式 keystore 分离，两者均不得提交仓库。

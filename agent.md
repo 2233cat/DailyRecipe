@@ -432,29 +432,27 @@ MVP 先人工审核并导入 100 至 300 道高质量菜谱，验证搜索、卡
 0. 本地磁盘与临时目录
    - 当前 `C:` 盘剩余空间为 0，会阻断 Vitest、构建缓存和部分桌面工具写入临时文件。
    - 优先清理用户临时文件、npm/pnpm 缓存和不再使用的容器；处理前核对路径，不删除项目数据。紧急验证时可以把 `TEMP`、`TMP` 指向 `E:` 项目盘下的临时目录。
-1. Android 真机或模拟器验收
-   - 连接设备并开启开发者选项、USB 调试，在手机上确认调试授权。
-   - 检查设备：`.tools/android-sdk/platform-tools/adb.exe devices -l`
-   - 安装 APK：`.tools/android-sdk/platform-tools/adb.exe install -r artifacts/cookcook-debug.apk`
-   - 验证相机、相册、系统分享、采购清单交接和 FCM 注册链路。
-2. 生产签名
-   - 创建并离线备份正式 keystore，通过环境变量提供路径、密码、alias 和 alias 密码。
-   - 使用生产密钥重新构建 release APK/AAB，并验证签名、包名和升级安装。
-3. FCM 生产配置
+1. GitHub 远端与提交边界
+   - 配置 GitHub 远端并完成本机认证，推送已提交的 `codex/` 分支；不得把工作区未完成改动或其他任务改动混入发布提交。
+   - 先运行 `.github/workflows/ci.yml`，再进入 APK 发布流程。
+2. 稳定 Debug/测试签名
+   - 生成独立测试 keystore 并离线备份，通过 GitHub Secrets 注入 `ANDROID_DEBUG_KEYSTORE_BASE64`、`ANDROID_DEBUG_KEYSTORE_PASSWORD`、`ANDROID_DEBUG_KEY_ALIAS` 和 `ANDROID_DEBUG_KEY_PASSWORD`。
+   - 所有测试 APK 固定使用同一签名和递增 `versionCode`，确保新 Debug 包可以直接覆盖安装旧版本；keystore 不得提交仓库。
+3. GitHub Debug Release 闭环
+   - 使用 `android-v*-debug.*` 标签触发 Release 工作流，构建并上传 `cookcook-debug-*.apk` 作为 GitHub Prerelease。
+   - 手机从 Release 下载安装，发现问题后修复并发布下一版 Debug Release，不再要求每次开发都保持 USB 联机。
+4. 手机交互与 WebView 验收
+   - 通过 Release APK 验证界面、触控、卡背滚动、相机、相册、系统分享、采购清单交接和升级安装。
+   - 需要查看控制台时，使用 Debug APK 的 WebView 远程检查和系统日志；USB 真机联调改为按需排障，不作为每轮必经步骤。
+5. 生产签名
+   - 功能稳定、Debug 升级安装和核心真机流程通过后，创建并离线备份正式 keystore。
+   - 使用生产密钥构建 release APK/AAB，并验证包名、签名、版本升级和安装来源。
+6. FCM 与生产环境
    - 创建 Firebase 项目，放置 Android `google-services.json`，在 Supabase Edge Function 配置服务账号。
-   - 从真机取得令牌，验证前台、后台和冷启动通知。
-4. Git 远端与 Android CI
-   - 配置 GitHub 远端并推送 `codex/` 分支。
-   - 运行 `.github/workflows/android.yml`，确认 Debug APK 产物可以下载。
-5. 生产环境发布与恢复演练
-   - 配置生产 Supabase、Edge Function 密钥、监控端点和对象存储策略。
+   - 配置生产 Supabase、Edge Function 密钥、监控端点和对象存储策略，并完成前台、后台、冷启动通知及弱网验证。
+7. 生产发布与恢复演练
    - 执行迁移、发布冒烟测试、数据库备份恢复演练和回滚演练。
-6. 盒马 API 接入
-   - 取得官方 API 文档、商户沙箱和凭证，确认商品搜索、SKU、购物车、下单和回调能力。
-   - 在服务端实现 Provider Adapter、SKU 映射、数量换算、幂等下单和错误重试。
-7. Shizuku Agent 实机验证
-   - 将 `cookcook.purchase-list/v1` JSON 交给设备上的 Agent，验证商品匹配、购物车预览和人工支付确认。
-   - 确认 Agent 权限只覆盖用户主动发起的采购任务，不保存或绕过支付确认。
+   - 盒马 API 和 Shizuku Agent 实机验证在取得对应凭证、设备与外部应用后继续。
 
 # 项目上线与持续维护
 
@@ -500,6 +498,8 @@ MVP 先人工审核并导入 100 至 300 道高质量菜谱，验证搜索、卡
 31. 菜单页的采购和分享操作必须从屏幕底部弹出 Sheet，使用全局黑白主题、48px 左右主要触控高度、清晰分区和右对齐操作；不得继续使用独立黑金弹窗。
 32. 菜单页已选菜名支持就地删除，删除操作必须与菜名点击定位分开，避免误触；步骤滚动能力必须放在共享 `RecipeCard` 组件内，不得由页面重复实现。
 33. 冰箱按肉、菜、饮品、谷物、熟食、调料分区，库存使用 1:1 方形卡片网格；每行最多三张并自动换行，320px 窄屏回退两列。名称最多两行，临期标识与编辑入口固定在卡片顶部且不得重叠。使用量支持全部、`1/2`、`1/3`、`1/4` 比例。用完后删除原库存批次，并允许加入本地持久化续购清单。盒马数据接入继续等待接口调研。
+34. 日常手机验证不再依赖持续 USB 联机。提交通过 CI 后，以稳定测试签名构建 Debug APK，并发布为 `android-v*-debug.*` GitHub Prerelease；手机从 Release 安装并反馈问题，下一版使用递增 `versionCode` 覆盖安装。
+35. 测试 APK 必须使用固定 keystore，禁止依赖 GitHub Actions 临时生成的随机 Debug 签名。keystore 只通过 GitHub Secrets 注入并离线备份；正式 keystore 与测试 keystore 分开，不能提交仓库。
 
 # 文档维护
 
